@@ -1,0 +1,129 @@
+// species-data.js — the 144 fish of the gloaming waters.
+// Twelve families, twelve forms each. Every form is a real, catchable
+// species with its own colours, size, depth, hour, lantern lure and price.
+// Rarity runs Common, Uncommon, Rare, Epic, Legendary, Mythic.
+
+export const RARITY_TIERS = [
+  { name: 'Common',    color: '#b8c4c9', weight: 46, valueMul: 1 },
+  { name: 'Uncommon',  color: '#7fd08a', weight: 27, valueMul: 2 },
+  { name: 'Rare',      color: '#5fb6e8', weight: 15, valueMul: 4 },
+  { name: 'Epic',      color: '#b98ae8', weight: 7,  valueMul: 9 },
+  { name: 'Legendary', color: '#f2b04a', weight: 3.4, valueMul: 20 },
+  { name: 'Mythic',    color: '#ff6d8a', weight: 1.6, valueMul: 45 },
+];
+
+// Lantern colours the angler can burn; species answer to one light.
+export const LANTERN_LIGHTS = [
+  { id: 'amber',  name: 'Amber',  glow: '#ffb84d' },
+  { id: 'jade',   name: 'Jade',   glow: '#57e6a3' },
+  { id: 'violet', name: 'Violet', glow: '#b98ae8' },
+  { id: 'azure',  name: 'Azure',  glow: '#57b6ff' },
+  { id: 'rose',   name: 'Rose',   glow: '#ff7d9c' },
+  { id: 'pearl',  name: 'Pearl',  glow: '#f4ecd8' },
+];
+
+// Twelve families: body plan, palette seed, home depth, temper.
+const FAMILIES = [
+  { family: 'Minnow',  body: 'slim',   hue: 205, depth: 1, fight: 0.7, baseKg: 0.12 },
+  { family: 'Perch',   body: 'deep',   hue: 95,  depth: 2, fight: 1.0, baseKg: 0.45 },
+  { family: 'Trout',   body: 'sleek',  hue: 175, depth: 2, fight: 1.3, baseKg: 0.8 },
+  { family: 'Carp',    body: 'round',  hue: 38,  depth: 3, fight: 1.1, baseKg: 1.6 },
+  { family: 'Pike',    body: 'long',   hue: 130, depth: 2, fight: 1.6, baseKg: 2.2 },
+  { family: 'Catfish', body: 'broad',  hue: 255, depth: 4, fight: 1.4, baseKg: 3.4 },
+  { family: 'Eel',     body: 'ribbon', hue: 285, depth: 4, fight: 1.5, baseKg: 1.1 },
+  { family: 'Sturgeon',body: 'armour', hue: 220, depth: 5, fight: 1.8, baseKg: 6.5 },
+  { family: 'Koi',     body: 'round',  hue: 16,  depth: 2, fight: 0.9, baseKg: 1.9 },
+  { family: 'Ray',     body: 'wing',   hue: 240, depth: 5, fight: 1.7, baseKg: 4.8 },
+  { family: 'Lanternfish', body: 'glow', hue: 48, depth: 5, fight: 1.2, baseKg: 0.6 },
+  { family: 'Leviathan', body: 'vast', hue: 340, depth: 6, fight: 2.4, baseKg: 14 },
+];
+
+// Twelve forms per family: prefix, rarity step, pattern, favoured hour.
+const FORMS = [
+  { prefix: 'Dusk',    tier: 0, pattern: 'plain',   hour: 'dusk' },
+  { prefix: 'Pale',    tier: 0, pattern: 'plain',   hour: 'dawn' },
+  { prefix: 'Reed',    tier: 0, pattern: 'stripe',  hour: 'day' },
+  { prefix: 'Mud',     tier: 0, pattern: 'mottle',  hour: 'day' },
+  { prefix: 'Glass',   tier: 1, pattern: 'stripe',  hour: 'dawn' },
+  { prefix: 'Ember',   tier: 1, pattern: 'spots',   hour: 'dusk' },
+  { prefix: 'Frost',   tier: 1, pattern: 'plain',   hour: 'night' },
+  { prefix: 'Copper',  tier: 2, pattern: 'spots',   hour: 'day' },
+  { prefix: 'Velvet',  tier: 2, pattern: 'mottle',  hour: 'night' },
+  { prefix: 'Gilded',  tier: 3, pattern: 'stripe',  hour: 'dusk' },
+  { prefix: 'Moonlit', tier: 4, pattern: 'spots',   hour: 'night' },
+  { prefix: 'Firstlight', tier: 5, pattern: 'glow', hour: 'dawn' },
+];
+
+const SPOT_AFFINITY = ['millpond', 'reedmarsh', 'stonebridge', 'willowbend',
+  'harboursteps', 'kelpbeds', 'sunkenchapel', 'tidalflats', 'mirrorlake',
+  'blackwater', 'lanternpier', 'openreach'];
+
+function hsl(h, s, l) { return `hsl(${((h % 360) + 360) % 360} ${s}% ${l}%)`; }
+
+// Build the full 144-species almanac from the family and form tables.
+export function buildSpeciesAlmanac() {
+  const species = [];
+  FAMILIES.forEach((fam, fi) => {
+    FORMS.forEach((form, fo) => {
+      const tier = RARITY_TIERS[form.tier];
+      const hue = fam.hue + fo * 9 - 40;
+      const kg = +(fam.baseKg * (0.7 + fo * 0.22)).toFixed(2);
+      species.push({
+        id: fi * 12 + fo,
+        name: `${form.prefix} ${fam.family}`,
+        family: fam.family,
+        body: fam.body,
+        pattern: form.pattern,
+        tier: form.tier,
+        tierName: tier.name,
+        tierColor: tier.color,
+        depth: Math.min(6, fam.depth + (fo > 8 ? 1 : 0)),
+        hour: form.hour,
+        light: LANTERN_LIGHTS[(fi + fo) % LANTERN_LIGHTS.length].id,
+        homeSpot: SPOT_AFFINITY[(fi * 5 + fo * 7) % SPOT_AFFINITY.length],
+        fight: +(fam.fight * (0.8 + form.tier * 0.35)).toFixed(2),
+        baseKg: kg,
+        value: Math.round(6 * tier.valueMul * (0.6 + kg * 0.55)),
+        colors: {
+          body: hsl(hue, 55 + form.tier * 6, 42 + (fo % 3) * 7),
+          belly: hsl(hue, 45, 78),
+          fin: hsl(hue + 40, 70, 55),
+          stripe: hsl(hue - 30, 65, 30),
+        },
+      });
+    });
+  });
+  return species;
+}
+
+export const SPECIES = buildSpeciesAlmanac();
+export const SPECIES_COUNT = SPECIES.length; // 144
+
+// Species that can bite here, now, under this lantern light.
+export function speciesPoolAt(spotId, hour, lightId, depth) {
+  return SPECIES.filter((s) =>
+    s.depth <= depth + 1 &&
+    (s.homeSpot === spotId || s.tier <= 2) &&
+    (s.hour === hour || s.tier <= 1));
+}
+
+// Weighted pick: rarity weight, boosted by matching light and home spot.
+export function rollSpecies(rng, spotId, hour, lightId, depth, luck) {
+  const pool = speciesPoolAt(spotId, hour, lightId, depth);
+  let total = 0;
+  const weights = pool.map((s) => {
+    let w = RARITY_TIERS[s.tier].weight;
+    if (s.light === lightId) w *= 2.6;
+    if (s.homeSpot === spotId) w *= 1.9;
+    if (s.hour === hour) w *= 1.7;
+    w *= 1 + luck * s.tier * 0.16;
+    total += w;
+    return w;
+  });
+  let roll = rng() * total;
+  for (let i = 0; i < pool.length; i++) {
+    roll -= weights[i];
+    if (roll <= 0) return pool[i];
+  }
+  return pool[pool.length - 1];
+}
