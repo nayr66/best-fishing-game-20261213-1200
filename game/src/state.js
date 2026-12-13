@@ -1,7 +1,7 @@
-// state.js — one angler, one day, one line in the water.
+// state.js — one angler, one day, one sounding line in the water.
 // Holds the whole game state and the tallies the log, shop and quest
 // board read. Phases: idle, charging, flying, waiting, bite, fighting,
-// landed, snapped. The catch counter and the day's worth live here.
+// landed, snapped. Echo layer, ping tone, counter and day's worth here.
 
 import { SPOTS, hourAt, tideAt, WEATHERS } from './spots-data.js';
 import { rodById, baitById } from './gear-data.js';
@@ -12,12 +12,14 @@ export function newAnglerState() {
     day: 1,
     castsToday: 0,
     spotId: 'millpond',
-    lightId: 'amber',
+    toneId: 'amber',
+    echoLayer: 3,
+    echoPingClock: null,
     rodId: 'rod-0-0',
     baitId: 'bait-0-0',
     ownedRods: ['rod-0-0'],
     ownedBaits: ['bait-0-0'],
-    upgradeRanks: { line: 0, lantern: 0, creel: 0 },
+    upgradeRanks: { line: 0, sounder: 0, creel: 0, reel: 0, chart: 0, hull: 0 },
     coins: 120,
     level: 1,
     xp: 0,
@@ -37,7 +39,8 @@ export function newAnglerState() {
     tallies: {
       caught: 0, speciesSeen: 0, rarePlus: 0, legendaryPlus: 0,
       heaviestKg: 0, bestDayValue: 0, spotsFished: 1, perfectHooks: 0,
-      bestStreak: 0, coinsEarned: 0, nightCaught: 0, lightCaught: 0,
+      bestStreak: 0, coinsEarned: 0, nightCaught: 0, toneCaught: 0,
+      echoPings: 0, deepCaught: 0, layersSeen: 0,
     },
     seenSpecies: {},
     fishedSpots: { millpond: true },
@@ -65,20 +68,20 @@ export function dayWeightKg(state) {
   return +state.dayLog.reduce((sum, c) => sum + c.kg, 0).toFixed(1);
 }
 
-// Luck from rod, bait and lantern oil, fed into the species roll.
+// Luck from rod, bait and sounder array, fed into the species roll.
 export function totalLuck(state) {
   return currentRod(state).luck + currentBait(state).luck +
-    state.upgradeRanks.lantern * 0.45;
+    (state.upgradeRanks.sounder || 0) * 0.3;
 }
 
 // Sell multiplier from the creel track.
 export function sellMultiplier(state) {
-  return 1 + state.upgradeRanks.creel * 0.12;
+  return 1 + (state.upgradeRanks.creel || 0) * 0.08 + (state.upgradeRanks.hull || 0) * 0.03;
 }
 
 // Half-width of the green zone on the tension bar.
 export function greenHalfWidth(state) {
-  return 0.13 + state.upgradeRanks.line * 0.016 +
+  return 0.13 +     (state.upgradeRanks.line || 0) * 0.01 +
     (currentRod(state).control - 1) * 0.05;
 }
 
@@ -106,7 +109,11 @@ export function recordCatch(state, species, kg, perfect) {
   if (kg > t.heaviestKg) t.heaviestKg = +kg.toFixed(2);
   if (perfect) t.perfectHooks += 1;
   if (currentHour(state).id === 'night') t.nightCaught += 1;
-  if (species.light === state.lightId) t.lightCaught += 1;
+  if (species.tone === state.toneId) t.toneCaught += 1;
+  if (species.depth >= 5) t.deepCaught += 1;
+  if (!state.seenLayers) state.seenLayers = {};
+  state.seenLayers[species.depth] = 1;
+  t.layersSeen = Object.keys(state.seenLayers).length;
   if (!state.seenSpecies[species.id]) {
     state.seenSpecies[species.id] = 1;
     t.speciesSeen += 1;

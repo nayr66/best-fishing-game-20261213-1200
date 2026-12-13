@@ -1,15 +1,19 @@
 // gear-data.js — rods, baits and upgrades: the shop's whole stock.
-// 24 rods (4 lines x 6 tiers), 36 baits (6 kinds x 6 grades) and
-// 18 upgrades (3 tracks x 6 ranks). Gear changes the cast, the fight
-// and the luck, so the shop is a real choice, not a trophy shelf.
+// 48 rods (8 lines x 6 tiers), 72 baits (12 kinds x 6 grades) and
+// 72 upgrades (6 tracks x 12 ranks). Gear changes the cast, the echo,
+// the fight and the luck, so the shop is a real choice, not a shelf.
 
 const ROD_LINES = [
   { line: 'Willow',  cast: 1.0, control: 1.0, luck: 0.0 },
   { line: 'Ashwood', cast: 1.12, control: 1.1, luck: 0.4 },
   { line: 'Glassfibre', cast: 1.25, control: 1.22, luck: 0.9 },
   { line: 'Moonsteel', cast: 1.4, control: 1.38, luck: 1.6 },
+  { line: 'Basalt',    cast: 1.18, control: 1.28, luck: 0.7 },
+  { line: 'Reedglass', cast: 1.3,  control: 1.16, luck: 1.1 },
+  { line: 'Echoiron',  cast: 1.48, control: 1.3,  luck: 1.9 },
+  { line: 'Cathedral', cast: 1.58, control: 1.46, luck: 2.4 },
 ];
-const ROD_TIERS = ['Apprentice', 'Journeyman', 'Warden', 'Master', 'Grandmaster', 'Gloamforged'];
+const ROD_TIERS = ['Apprentice', 'Journeyman', 'Warden', 'Master', 'Grandmaster', 'Soundforged'];
 
 export function buildRodCatalogue() {
   const rods = [];
@@ -37,8 +41,14 @@ const BAIT_KINDS = [
   { kind: 'Doughball', draws: 'Carp',   bite: 1.12 },
   { kind: 'Livebait',  draws: 'Pike',   bite: 1.24 },
   { kind: 'Glowgrub',  draws: 'Lanternfish', bite: 1.34 },
+  { kind: 'Shrimp',    draws: 'Bass',     bite: 1.18 },
+  { kind: 'Squidstrip',draws: 'Cod',      bite: 1.22 },
+  { kind: 'Minnowrig', draws: 'Marlin',   bite: 1.3 },
+  { kind: 'Crab',      draws: 'Snapper',  bite: 1.14 },
+  { kind: 'Bloodworm', draws: 'Eel',      bite: 1.26 },
+  { kind: 'Echochum',  draws: 'Oarfish',  bite: 1.42 },
 ];
-const BAIT_GRADES = ['Plain', 'Fresh', 'Choice', 'Prime', 'Royal', 'Moonfed'];
+const BAIT_GRADES = ['Plain', 'Fresh', 'Choice', 'Prime', 'Royal', 'Resonant'];
 
 export function buildBaitCatalogue() {
   const baits = [];
@@ -61,10 +71,13 @@ export function buildBaitCatalogue() {
 
 const UPGRADE_TRACKS = [
   { track: 'line',    name: 'Braided Line',   blurb: 'Wider green zone on the tension bar' },
-  { track: 'lantern', name: 'Lantern Oil',    blurb: 'Stronger light, rarer answers' },
+  { track: 'sounder', name: 'Sounder Array',  blurb: 'Sharper ping, rarer answers' },
   { track: 'creel',   name: 'Creel & Cart',   blurb: 'Every catch sells for more' },
+  { track: 'reel',    name: 'Winch Reel',     blurb: 'Line comes in faster in the green' },
+  { track: 'chart',   name: 'Depth Chart',    blurb: 'Echo layers read true at range' },
+  { track: 'hull',    name: 'Harbour Ledger', blurb: 'Quests and day sales pay a premium' },
 ];
-const UPGRADE_RANKS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+const UPGRADE_RANKS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 
 export function buildUpgradeCatalogue() {
   const upgrades = [];
@@ -83,9 +96,9 @@ export function buildUpgradeCatalogue() {
   return upgrades;
 }
 
-export const RODS = buildRodCatalogue();       // 24
-export const BAITS = buildBaitCatalogue();     // 36
-export const UPGRADES = buildUpgradeCatalogue(); // 18
+export const RODS = buildRodCatalogue();       // 48
+export const BAITS = buildBaitCatalogue();     // 72
+export const UPGRADES = buildUpgradeCatalogue(); // 72
 export const ROD_COUNT = RODS.length;
 export const BAIT_COUNT = BAITS.length;
 export const UPGRADE_COUNT = UPGRADES.length;

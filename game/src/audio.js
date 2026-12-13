@@ -1,5 +1,5 @@
 // audio.js — small synthesized sounds, no files, no network.
-// Cast whoosh, bobber plip, bite chirp, reel clicks, landed chime.
+// Echo ping, cast whoosh, bobber plip, bite chirp, reel, landed chime.
 // Everything is oscillator and noise shaped on the fly.
 
 let ctx = null;
@@ -47,6 +47,7 @@ function noiseBurst(dur, gain, filterFreq) {
 }
 
 export const sounds = {
+  ping() { tone(1560, 0.34, 'sine', 0.06, 780); setTimeout(() => tone(1040, 0.28, 'sine', 0.035, 620), 180); },
   cast() { noiseBurst(0.28, 0.05, 1400); },
   plip() { tone(620, 0.16, 'sine', 0.07, 240); },
   bite() { tone(1180, 0.1, 'square', 0.045); setTimeout(() => tone(1180, 0.12, 'square', 0.045), 110); },

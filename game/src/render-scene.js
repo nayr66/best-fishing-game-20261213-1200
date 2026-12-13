@@ -1,11 +1,11 @@
-// render-scene.js — sky, water, dock, angler, lantern and the line.
-// The scene is the game: layered dusk sky, hills, a wooden dock, the
-// angler with rod and coloured lantern, fish shadows under the surface,
-// and the line itself — slack, singing taut, or bent by a running fish.
+// render-scene.js — sky, water, dock, angler, sounder mast and line.
+// The scene is the game: layered sky, hills, a wooden dock, the angler
+// with rod beside the sonar mast, fish under the surface, and the line
+// itself — slack, singing taut, or bent by a running fish.
 
 import { drawFish } from './render-fish.js';
 import { ROD_TIP, WATER_Y } from './cast.js';
-import { LANTERN_LIGHTS, SPECIES } from './species-data.js';
+import { ECHO_TONES, SPECIES } from './species-data.js';
 import { currentHour, currentSpot } from './state.js';
 
 export const SCENE_W = 892;
@@ -147,14 +147,14 @@ export function drawWater(ctx, state, t) {
 // Ambient fish shadows cruising under the surface, drawn by species.
 export function drawAmbientFish(ctx, state, t) {
   const rng = seededRand(state.day * 13 + 5);
-  for (let i = 0; i < 9; i++) {
-    const species = SPECIES[Math.floor(rng() * 72)];
+  for (let i = 0; i < 6; i++) {
+    const species = SPECIES[Math.floor(rng() * 288)];
     const speed = 12 + rng() * 20;
     const span = SCENE_W - 360;
     const x = 380 + ((rng() * span + t * speed * (i % 2 ? 1 : -1)) % span + span) % span;
     const y = WATER_Y + 44 + rng() * 190;
-    ctx.globalAlpha = 0.5;
-    drawFish(ctx, x, y, 44 + rng() * 40, species, { flip: i % 2 === 1, wiggle: t * 2 + i });
+    ctx.globalAlpha = 0.26;
+    drawFish(ctx, x, y, 30 + rng() * 24, species, { flip: i % 2 === 1, wiggle: t * 2 + i });
     ctx.globalAlpha = 1;
   }
 }
@@ -194,24 +194,35 @@ export function drawDockAndAngler(ctx, state, t) {
   ctx.beginPath(); ctx.arc(196, WATER_Y - 4, 15, 0, Math.PI * 2); ctx.stroke();
   ctx.beginPath(); ctx.arc(196, WATER_Y - 4, 9, 0, Math.PI * 2); ctx.stroke();
 
-  // The lantern on its post: its colour is the lure.
-  const light = LANTERN_LIGHTS.find((l) => l.id === state.lightId) || LANTERN_LIGHTS[0];
+  // The sounder mast: dish and transducer, pinging the cross-section.
+  const tone = ECHO_TONES.find((l) => l.id === state.toneId) || ECHO_TONES[0];
   const lx = 330, ly = WATER_Y - 118;
-  ctx.fillStyle = '#4a3823';
+  ctx.fillStyle = '#33415e';
   ctx.fillRect(lx - 4, ly, 8, 118);
-  ctx.fillRect(lx - 4, ly - 6, 34, 7);
-  const glowR = 92 + Math.sin(t * 3.1) * 7;
-  const glow = ctx.createRadialGradient(lx + 26, ly + 16, 2, lx + 26, ly + 16, glowR);
-  glow.addColorStop(0, light.glow + 'aa');
-  glow.addColorStop(1, light.glow + '00');
+  ctx.fillRect(lx - 4, ly - 6, 40, 7);
+  const glowR = 74 + Math.sin(t * 3.1) * 6;
+  const glow = ctx.createRadialGradient(lx + 30, ly + 14, 2, lx + 30, ly + 14, glowR);
+  glow.addColorStop(0, tone.glow + '88');
+  glow.addColorStop(1, tone.glow + '00');
   ctx.fillStyle = glow;
-  ctx.beginPath(); ctx.arc(lx + 26, ly + 16, glowR, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#2c2114';
-  ctx.fillRect(lx + 14, ly + 2, 24, 30);
-  ctx.fillStyle = light.glow;
-  ctx.fillRect(lx + 18, ly + 6, 16, 22);
-  ctx.fillStyle = '#fff6cf';
-  ctx.beginPath(); ctx.arc(lx + 26, ly + 17, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(lx + 30, ly + 14, glowR, 0, Math.PI * 2); ctx.fill();
+  // Dish aimed at the water, transducer cable down to the surface.
+  ctx.strokeStyle = '#cfe0f2';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.ellipse(lx + 30, ly + 12, 20, 9, 0.5, Math.PI * 0.15, Math.PI * 1.15);
+  ctx.stroke();
+  ctx.fillStyle = tone.glow;
+  ctx.beginPath(); ctx.arc(lx + 30, ly + 14, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(87,230,227,0.8)';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(lx + 26, ly + 20);
+  ctx.quadraticCurveTo(lx + 34, ly + 70, lx + 26, WATER_Y + 2);
+  ctx.stroke();
+  ctx.fillStyle = '#a8f4f0';
+  ctx.font = '900 11px Georgia, serif';
+  ctx.fillText('SOUNDER', lx - 12, ly - 14);
 
   // Angler: hat, coat, boots, rod in both hands.
   const ax = 238, ay = WATER_Y - 2;
@@ -317,12 +328,14 @@ export function drawLineAndFish(ctx, state, t, tip) {
   // Line: catenary slack when waiting, near-straight under tension.
   const taut = phase === 'fighting' ? state.tension : phase === 'bite' ? 0.8 : 0.18;
   ctx.strokeStyle = taut > 0.85 ? 'rgba(255,190,160,0.95)' : 'rgba(240,246,255,0.88)';
-  ctx.lineWidth = taut > 0.7 ? 2.2 : 1.6;
+  ctx.lineWidth = taut > 0.7 ? 3.2 : 2.4;
   ctx.beginPath();
   ctx.moveTo(tip.x, tip.y);
   const sag = (1 - taut) * 90;
   ctx.quadraticCurveTo((tip.x + fx) / 2, Math.min(tip.y, fy) + sag, fx, fy);
   ctx.stroke();
+  ctx.fillStyle = '#ffd94d';
+  ctx.beginPath(); ctx.arc(fx, fy, 4.5, 0, Math.PI * 2); ctx.fill();
 
   if (phase === 'flying' || phase === 'waiting' || phase === 'bite') {
     // Bobber, diving on the bite, rings spreading while waiting.

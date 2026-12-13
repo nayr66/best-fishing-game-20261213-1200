@@ -4,7 +4,7 @@
 // banner and the landed-fish card. Interface stays out of the water:
 // one top bar, one bottom strip, panels on the right.
 
-import { SPECIES_COUNT, LANTERN_LIGHTS } from './species-data.js';
+import { SPECIES_COUNT, ECHO_TONES } from './species-data.js';
 import { currentHour, currentTide, currentSpot, dayWorth, greenHalfWidth } from './state.js';
 import { tensionZone } from './fight.js';
 
@@ -28,14 +28,14 @@ export function drawTopBar(ctx, state, zones, hooks) {
   ctx.fillStyle = '#ffd98a';
   ctx.font = '900 27px Georgia, serif';
   ctx.textAlign = 'left';
-  ctx.fillText('GLOAMLINE', 16, 38);
+  ctx.fillText('SOUNDLINE', 16, 38);
   ctx.fillStyle = '#cfe0f2';
   ctx.font = '600 15px Georgia, serif';
   const hour = currentHour(state);
   const tide = currentTide(state);
   ctx.fillText(`Day ${state.day} · ${hour.name} · ${state.weather.name} · ${tide.name}`, 204, 37);
   ctx.fillStyle = '#9fd8ff';
-  ctx.fillText(currentSpot(state).name, 204, 53);
+  ctx.fillText(`${currentSpot(state).name} · echo layer ${state.echoLayer}/6`, 204, 53);
   // Catch counter: the count the brief asks for, always on screen.
   ctx.textAlign = 'right';
   ctx.fillStyle = '#ffe9b0';
@@ -79,26 +79,26 @@ export function drawBottomStrip(ctx, state, zones, hooks) {
   ctx.fillText(state.message, 18, 690);
   ctx.fillStyle = '#9fb6cc';
   ctx.font = '13px Georgia, serif';
-  ctx.fillText('SPACE: cast / strike / reel · L: lantern · 1-5: panels · N: next day', 18, 711);
-  // Lantern light chips: the lure colour is a real choice.
-  LANTERN_LIGHTS.forEach((light, i) => {
-    const x = 596 + i * 48, y = 676, r = 15;
+  ctx.fillText('P: ping echo · [ ]: layer · SPACE: cast/strike/reel · E: tone · 1-5: panels · N: day', 18, 711);
+  // Echo tone chips: the ping tone is a real choice, labelled.
+  ECHO_TONES.forEach((light, i) => {
+    const x = 612 + i * 44, y = 682, r = 13;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fillStyle = light.glow;
-    ctx.globalAlpha = state.lightId === light.id ? 1 : 0.45;
+    ctx.globalAlpha = state.toneId === light.id ? 1 : 0.45;
     ctx.fill();
     ctx.globalAlpha = 1;
-    if (state.lightId === light.id) {
+    if (state.toneId === light.id) {
       ctx.strokeStyle = '#fff4e0';
       ctx.lineWidth = 3;
       ctx.stroke();
     }
-    zones.add(x - r, y - r, r * 2, r * 2, () => hooks.setLight(light.id));
+    zones.add(x - r, y - r, r * 2, r * 2, () => hooks.setTone(light.id));
   });
   ctx.fillStyle = '#cfe0f2';
-  ctx.font = '600 12px Georgia, serif';
-  ctx.fillText('LANTERN', 596, 706);
+  ctx.font = '700 11px Georgia, serif';
+  ctx.fillText('ECHO TONE', 612, 708);
 }
 
 export function drawChargeBar(ctx, state) {
@@ -131,10 +131,10 @@ export function drawChargeBar(ctx, state) {
 // The tension bar: green zone, needle, danger and slack ends labelled.
 export function drawTensionBar(ctx, state) {
   if (state.phase !== 'fighting') return;
-  const x = 300, y = 556, w = 500, h = 26;
+  const x = 300, y = 502, w = 500, h = 26;
   const half = greenHalfWidth(state);
   ctx.fillStyle = 'rgba(10,16,34,0.85)';
-  roundRect(ctx, x - 10, y - 36, w + 20, h + 62, 10);
+  roundRect(ctx, x - 10, y - 36, w + 20, h + 78, 10);
   ctx.fill();
   const zone = tensionZone(state);
   ctx.fillStyle = zone === 'danger' ? '#ff8a7a' : zone === 'green' ? '#8af0b0' : '#ffe9b0';
@@ -200,7 +200,7 @@ export function drawLandedCard(ctx, state, t) {
   ctx.font = '900 15px Georgia, serif';
   ctx.fillText(`${species.tierName.toUpperCase()}${perfect ? ' · PERFECT HOOK' : ''}`, 20, 32);
   ctx.fillStyle = '#fff4e0';
-  ctx.font = '900 30px Georgia, serif';
+  ctx.font = species.name.length > 22 ? '900 24px Georgia, serif' : '900 30px Georgia, serif';
   ctx.fillText(species.name, 20, 68);
   ctx.fillStyle = '#cfe0f2';
   ctx.font = '600 18px Georgia, serif';

@@ -1,6 +1,6 @@
-// spots-data.js — the twelve fishing spots of GLOAMLINE.
-// Each spot has its own sky, water, depth and unlock level; the hour and
-// the tide clock shift which species answer at each one.
+// spots-data.js — the twenty-four waters of SOUNDLINE.
+// Each water has its own sky, colour, echo depth and unlock level; the
+// hour and tide clocks shift which schools the ping finds there.
 
 export const HOURS = [
   { id: 'dawn',  name: 'Dawn',  sky: ['#2b3a67', '#e88ca0', '#ffd9a0'], sun: 0.16 },
@@ -24,7 +24,7 @@ export const TIDES = [
   { id: 'low',   name: 'Low water',  depthBonus: -1 },
 ];
 
-// Twelve spots, shallow millpond to the open reach where leviathans turn.
+// Twenty-four waters, shallow millpond to the last sounding.
 export const SPOTS = [
   { id: 'millpond',     name: 'Millpond',      depth: 2, unlock: 1,  water: ['#2e6f8e', '#123c52'], shore: '#5a4632', note: 'Still water, patient minnows' },
   { id: 'reedmarsh',    name: 'Reed Marsh',    depth: 2, unlock: 1,  water: ['#3a7d6b', '#173f36'], shore: '#4d5a33', note: 'Perch hide in the reed beds' },
@@ -36,11 +36,23 @@ export const SPOTS = [
   { id: 'tidalflats',   name: 'Tidal Flats',   depth: 3, unlock: 7,  water: ['#4a8fa8', '#1d4a5e'], shore: '#8a7a58', note: 'Rays glide the flooding flats' },
   { id: 'mirrorlake',   name: 'Mirror Lake',   depth: 4, unlock: 8,  water: ['#5a7fc8', '#24386e'], shore: '#4a5a6e', note: 'Koi worth a small fortune' },
   { id: 'blackwater',   name: 'Blackwater',    depth: 6, unlock: 10, water: ['#1d2b52', '#070f26'], shore: '#2c2c38', note: 'Sturgeon older than the town' },
-  { id: 'lanternpier',  name: 'Lantern Pier',  depth: 5, unlock: 12, water: ['#274b7d', '#0d2140'], shore: '#6e5233', note: 'Lanternfish answer lantern light' },
+  { id: 'soundpier',    name: 'Sounding Pier', depth: 5, unlock: 12, water: ['#1f6f7d', '#0a2e3d'], shore: '#6e5233', note: 'The sounder mast hums at dusk' },
   { id: 'openreach',    name: 'The Open Reach', depth: 6, unlock: 15, water: ['#1b3a6e', '#050f28'], shore: '#3a3f52', note: 'Leviathans turn in the deep' },
+  { id: 'echoflats',    name: 'Echo Flats',    depth: 3, unlock: 3,  water: ['#3a9d8f', '#174f4a'], shore: '#7a7a52', note: 'Pings come back doubled here' },
+  { id: 'sonarsteps',   name: 'Sonar Steps',   depth: 4, unlock: 5,  water: ['#2b7f9e', '#123a52'], shore: '#5d6468', note: 'Stone steps down to cold water' },
+  { id: 'thermocline',  name: 'Thermocline',   depth: 4, unlock: 7,  water: ['#2e6fb8', '#142f5e'], shore: '#4a5a6e', note: 'Warm skin over a cold stair' },
+  { id: 'coldstair',    name: 'Cold Stair',    depth: 5, unlock: 9,  water: ['#2456a8', '#0d2450'], shore: '#3f4a5e', note: 'Cod hold on the fourth step' },
+  { id: 'resonancebay', name: 'Resonance Bay', depth: 5, unlock: 11, water: ['#1f7a8c', '#0b3648'], shore: '#5e5240', note: 'The whole bay rings like a bell' },
+  { id: 'cathedraldeep',name: 'Cathedral Deep',depth: 6, unlock: 14, water: ['#1c3f7d', '#081a3d'], shore: '#46405e', note: 'Oarfish drift the nave below' },
+  { id: 'signalmarsh',  name: 'Signal Marsh',  depth: 2, unlock: 2,  water: ['#4a9d7d', '#1d4f3a'], shore: '#55663a', note: 'Reeds tap out the shallows' },
+  { id: 'basaltpool',   name: 'Basalt Pool',   depth: 4, unlock: 6,  water: ['#33547d', '#152a47'], shore: '#2e2e38', note: 'Black columns, bright perch' },
+  { id: 'currentgate',  name: 'Current Gate',  depth: 5, unlock: 10, water: ['#1f6fa8', '#0d3358'], shore: '#4e5a66', note: 'Marlin ride the gate current' },
+  { id: 'abyssledge',   name: 'Abyss Ledge',   depth: 6, unlock: 16, water: ['#162f66', '#050f2e'], shore: '#33384a', note: 'Sharks patrol the ledge shadow' },
+  { id: 'pingharbour',  name: 'Ping Harbour',  depth: 4, unlock: 8,  water: ['#2b7d8f', '#103d4a'], shore: '#66583f', note: 'Every hull answers the sounder' },
+  { id: 'lastsounding', name: 'Last Sounding', depth: 6, unlock: 18, water: ['#122a5e', '#030a24'], shore: '#2a2f45', note: 'No echo has found the bottom' },
 ];
 
-export const SPOT_COUNT = SPOTS.length; // 12
+export const SPOT_COUNT = SPOTS.length; // 24
 
 export function spotById(id) {
   return SPOTS.find((s) => s.id === id) || SPOTS[0];

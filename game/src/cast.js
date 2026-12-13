@@ -1,7 +1,7 @@
-// cast.js — charge, throw, wait, read the bite, strike.
-// The cast is a power bar; where the bobber lands sets the depth the
-// bait fishes. A bite is telegraphed by rings, then the bobber dives:
-// strike inside the window, early for a perfect hook, late and it is gone.
+// cast.js — ping, charge, throw, drop through the marked layer.
+// The cast is a power bar; the hook sinks to the echo layer you marked
+// and fishes that school's shadow. A bite is telegraphed by rings,
+// then the bobber dives: strike inside the window or it is gone.
 
 import { rollSpecies } from './species-data.js';
 import { currentHour, currentTide, currentSpot, currentRod, currentBait, totalLuck, say } from './state.js';
@@ -14,7 +14,7 @@ export function beginCharge(state) {
   if (state.phase !== 'idle') return;
   state.phase = 'charging';
   state.charge = 0;
-  say(state, 'Release to cast — farther casts fish deeper water.');
+  say(state, 'Release to cast — the hook drops to your marked echo layer.');
 }
 
 export function releaseCast(state) {
@@ -30,7 +30,7 @@ export function releaseCast(state) {
   state.phase = 'flying';
   state.castsToday += 1;
   sounds.cast();
-  say(state, 'The bobber arcs out over the gloaming water…');
+  say(state, 'The bobber arcs out over the sounding water…');
 }
 
 export function updateFlight(state, dt) {
@@ -47,22 +47,22 @@ export function updateFlight(state, dt) {
       (currentBait(state).bite * state.weather.biteMul);
     state.biteTimer = wait;
     sounds.plip();
-    say(state, `Bobber down in ${depth} m of water. Watch for the rings…`);
+    say(state, `Hook sinking to echo layer ${depth}. Watch for the rings…`);
   }
 }
 
-// Depth the bait fishes: farther cast, deeper spot, tide on top.
+// Layer the bait fishes: the echo layer you marked, capped by the
+// water's own depth plus tide. Ping first, then drop through it.
 export function castDepth(state) {
-  const frac = Math.max(0, Math.min(1, (state.bobber.x - 420) / 560));
-  const spotDepth = currentSpot(state).depth + currentTide(state).depthBonus;
-  return Math.max(1, Math.min(6, Math.round(1 + frac * (spotDepth - 1))));
+  const cap = currentSpot(state).depth + currentTide(state).depthBonus;
+  return Math.max(1, Math.min(6, Math.min(state.echoLayer || 3, cap)));
 }
 
 export function updateWaiting(state, dt) {
   state.biteTimer -= dt;
   if (state.biteTimer <= 0) {
     const species = rollSpecies(Math.random, state.spotId, currentHour(state).id,
-      state.lightId, castDepth(state), totalLuck(state));
+      state.toneId, castDepth(state), totalLuck(state));
     const kg = +(species.baseKg * (0.55 + Math.random() * 1.15)).toFixed(2);
     state.hooked = { species, kg, perfect: false };
     state.phase = 'bite';

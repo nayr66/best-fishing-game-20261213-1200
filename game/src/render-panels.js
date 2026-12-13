@@ -1,7 +1,7 @@
-// render-panels.js — log, shop, almanac, quests and spots.
+// render-panels.js — log, shop, almanac, quests and waters.
 // The right-hand panel is where the day is accounted: the log lists
-// every catch with its worth, the shop sells the gear that changes the
-// cast, the almanac fills in 144 species, quests pay, spots unlock.
+// every catch with its worth, the shop sells gear that changes cast
+// and echo, the almanac fills 624 species, 240 quests pay, 24 waters.
 
 import { SPECIES, SPECIES_COUNT, RARITY_TIERS } from './species-data.js';
 import { SPOTS, SPOT_COUNT } from './spots-data.js';
@@ -117,26 +117,26 @@ export function drawShopPanel(ctx, state, zones, hooks) {
   // Show the next rung of each ladder plus what is equipped: a real shelf.
   section('RODS — cast, control, luck');
   const rodIdx = RODS.findIndex((r) => r.id === state.rodId);
-  RODS.slice(Math.max(0, rodIdx - 1), Math.max(0, rodIdx - 1) + 4).forEach((rod) => {
+  RODS.slice(Math.max(0, rodIdx - 1), Math.max(0, rodIdx - 1) + 3).forEach((rod) => {
     shopRow(ctx, state, zones, hooks, rod, y,
       state.ownedRods.includes(rod.id), state.rodId === rod.id, 'rod');
-    y += 39;
+    y += 36;
   });
   section('BAITS — bite rate and the family they draw');
   const baitIdx = BAITS.findIndex((b) => b.id === state.baitId);
-  BAITS.slice(Math.max(0, baitIdx - 1), Math.max(0, baitIdx - 1) + 4).forEach((bait) => {
+  BAITS.slice(Math.max(0, baitIdx - 1), Math.max(0, baitIdx - 1) + 3).forEach((bait) => {
     shopRow(ctx, state, zones, hooks, bait, y,
       state.ownedBaits.includes(bait.id), state.baitId === bait.id, 'bait');
-    y += 39;
+    y += 36;
   });
-  section('UPGRADES — line, lantern, creel');
-  ['line', 'lantern', 'creel'].forEach((track) => {
-    const rank = state.upgradeRanks[track];
-    const item = UPGRADES.find((u) => u.track === track && u.rank === Math.min(5, rank));
-    const maxed = rank >= 6;
+  section('UPGRADES — line, sounder, creel, reel, chart, ledger');
+  ['line', 'sounder', 'creel', 'reel', 'chart', 'hull'].forEach((track) => {
+    const rank = state.upgradeRanks[track] || 0;
+    const item = UPGRADES.find((u) => u.track === track && u.rank === Math.min(11, rank));
+    const maxed = rank >= 12;
     shopRow(ctx, state, zones, hooks,
       maxed ? { ...item, name: `${item.name} — MAX` } : item, y, false, maxed, 'upgrade');
-    y += 39;
+    y += 36;
   });
   ctx.fillStyle = '#9fb6cc';
   ctx.font = '13px Georgia, serif';
@@ -146,17 +146,17 @@ export function drawShopPanel(ctx, state, zones, hooks) {
 export function drawAlmanacPanel(ctx, state) {
   panelShell(ctx, 'Species Almanac',
     `${state.tallies.speciesSeen} of ${SPECIES_COUNT} species recorded`);
-  const cols = 8, cellW = (PANEL_W - 32) / cols, cellH = 27;
+  const cols = 24, cellW = (PANEL_W - 32) / cols, cellH = 18;
   SPECIES.forEach((species, i) => {
     const cx = PANEL_X + 16 + (i % cols) * cellW + cellW / 2;
-    const cy = TOP + 88 + Math.floor(i / cols) * cellH;
+    const cy = TOP + 84 + Math.floor(i / cols) * cellH;
     if (state.seenSpecies[species.id]) {
-      drawFish(ctx, cx, cy, 34, species, {});
+      drawFish(ctx, cx, cy, 13, species, {});
     } else {
-      drawFishSilhouette(ctx, cx, cy, 34, species);
+      drawFishSilhouette(ctx, cx, cy, 13, species);
     }
   });
-  let y = TOP + 88 + 18 * cellH + 22;
+  let y = TOP + 84 + 26 * cellH + 24;
   RARITY_TIERS.forEach((tier, i) => {
     const x = PANEL_X + 18 + (i % 3) * 124;
     const yy = y + Math.floor(i / 3) * 22;
@@ -171,7 +171,7 @@ export function drawAlmanacPanel(ctx, state) {
 }
 
 export function drawQuestsPanel(ctx, state, zones, hooks) {
-  panelShell(ctx, 'Harbour Board', `${QUEST_COUNT} quests from 8 patrons`);
+  panelShell(ctx, 'Harbour Board', `${QUEST_COUNT} quests from 16 patrons`);
   let y = TOP + 82;
   const open = QUESTS.filter((q) => !state.doneQuests[q.id]).slice(0, 9);
   open.forEach((quest) => {
@@ -209,35 +209,35 @@ export function drawQuestsPanel(ctx, state, zones, hooks) {
 }
 
 export function drawSpotsPanel(ctx, state, zones, hooks) {
-  panelShell(ctx, 'Fishing Spots', `${SPOT_COUNT} spots · angler level ${state.level}`);
-  let y = TOP + 76;
-  SPOTS.forEach((spot) => {
+  panelShell(ctx, 'Fishing Waters', `${SPOT_COUNT} waters · angler level ${state.level} · click to travel`);
+  SPOTS.forEach((spot, i) => {
+    const col = i % 2, row = Math.floor(i / 2);
+    const x = PANEL_X + 14 + col * 184, y = TOP + 72 + row * 44, w = 176, h = 38;
     const unlocked = state.level >= spot.unlock;
     const here = state.spotId === spot.id;
-    ctx.fillStyle = here ? 'rgba(184,74,58,0.35)' : 'rgba(70,90,130,0.28)';
-    roundRect(ctx, PANEL_X + 16, y, PANEL_W - 32, 40, 8);
+    ctx.fillStyle = here ? 'rgba(184,74,58,0.40)' : 'rgba(70,90,130,0.28)';
+    roundRect(ctx, x, y, w, h, 7);
     ctx.fill();
-    const swatch = ctx.createLinearGradient(PANEL_X + 24, 0, PANEL_X + 64, 0);
+    const swatch = ctx.createLinearGradient(x + 6, 0, x + 34, 0);
     swatch.addColorStop(0, spot.water[0]);
     swatch.addColorStop(1, spot.water[1]);
     ctx.fillStyle = unlocked ? swatch : '#2a3247';
-    roundRect(ctx, PANEL_X + 24, y + 7, 40, 26, 5);
+    roundRect(ctx, x + 6, y + 6, 28, 26, 5);
     ctx.fill();
     ctx.fillStyle = unlocked ? '#fff4e0' : '#7d8aa0';
-    ctx.font = '700 15.5px Georgia, serif';
-    ctx.fillText(spot.name, PANEL_X + 74, y + 19);
+    ctx.font = '700 12.5px Georgia, serif';
+    ctx.fillText(spot.name, x + 40, y + 17);
     ctx.fillStyle = '#9fb6cc';
-    ctx.font = '12.5px Georgia, serif';
-    ctx.fillText(unlocked ? spot.note : `Unlocks at angler level ${spot.unlock}`, PANEL_X + 74, y + 35);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#9fd8ff';
-    ctx.font = '700 13px Georgia, serif';
-    ctx.fillText(here ? 'HERE' : `${spot.depth} m`, PANEL_X + PANEL_W - 28, y + 25);
-    ctx.textAlign = 'left';
-    if (unlocked && !here) {
-      zones.add(PANEL_X + 16, y, PANEL_W - 32, 40, () => hooks.travelTo(spot.id));
+    ctx.font = '11px Georgia, serif';
+    ctx.fillText(unlocked ? `echo depth ${spot.depth} layers` : `unlocks Lv ${spot.unlock}`, x + 40, y + 32);
+    if (here) {
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#ffd94d';
+      ctx.font = '900 11px Georgia, serif';
+      ctx.fillText('HERE', x + w - 8, y + 17);
+      ctx.textAlign = 'left';
     }
-    y += 46;
+    if (unlocked && !here) zones.add(x, y, w, h, () => hooks.travelTo(spot.id));
   });
 }
 

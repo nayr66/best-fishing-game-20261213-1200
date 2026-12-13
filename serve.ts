@@ -1,4 +1,4 @@
-// serve.ts — tiny static server for playing GLOAMLINE locally.
+// serve.ts — tiny static server for playing SOUNDLINE locally.
 //   node serve.ts   then open http://localhost:8080
 // Serves game/ only, no network beyond localhost, no dependencies.
 
@@ -34,5 +34,5 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(8080, () => {
-  console.log('GLOAMLINE at http://localhost:8080');
+  console.log('SOUNDLINE at http://localhost:8080');
 });
