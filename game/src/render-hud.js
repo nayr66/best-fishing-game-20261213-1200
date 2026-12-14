@@ -5,8 +5,9 @@
 // one top bar, one bottom strip, panels on the right.
 
 import { SPECIES_COUNT, LANTERN_COLOURS } from './species-data.js';
-import { currentHour, currentTide, currentSpot, dayWorth, greenHalfWidth } from './state.js';
-import { tensionZone } from './fight.js';
+import { currentHour, currentTide, currentSpot, dayWorth, greenHalfWidth, SEASON_DAYS, BANK_GOAL } from './state.js';
+import { moonPhaseAt } from './spots-data.js';
+import { tensionZone, surgeActive } from './fight.js';
 
 export const PANEL_X = 892;
 export const PANEL_W = 388;
@@ -33,7 +34,7 @@ export function drawTopBar(ctx, state, zones, hooks) {
   ctx.font = '600 14px Georgia, serif';
   const hour = currentHour(state);
   const tide = currentTide(state);
-  ctx.fillText(`Day ${state.day} · ${hour.name} · ${state.weather.name} · ${tide.name}`, 198, 37);
+  ctx.fillText(`Day ${state.day} of ${SEASON_DAYS} · ${hour.name} · ${state.weather.name} · ${tide.name} · ${moonPhaseAt(state.day)}`, 198, 37);
   ctx.fillStyle = '#9fd8ff';
   ctx.fillText(`${currentSpot(state).name} · depth layer ${state.depthLayer}/6`, 198, 53);
   // Catch counter: the count the brief asks for, always on screen.
@@ -49,7 +50,7 @@ export function drawTopBar(ctx, state, zones, hooks) {
   ctx.fillText(`${state.coins} coins`, 876, 30);
   ctx.fillStyle = '#cfe0f2';
   ctx.font = '600 14px Georgia, serif';
-  ctx.fillText(`Angler Lv ${state.level}`, 876, 51);
+  ctx.fillText(`Bank ${state.coins.toLocaleString('en-US')}/${BANK_GOAL.toLocaleString('en-US')}c · Lv ${state.level}`, 876, 51);
   ctx.textAlign = 'left';
   // Panel tabs.
   const tabs = [
@@ -139,15 +140,17 @@ export function drawChargeBar(ctx, state) {
 // The tension bar: green zone, needle, danger and slack ends labelled.
 export function drawTensionBar(ctx, state) {
   if (state.phase !== 'fighting') return;
-  const x = 248, y = 502, w = 438, h = 26;
+  const x = 150, y = 502, w = 410, h = 26;
   const half = greenHalfWidth(state);
   ctx.fillStyle = 'rgba(10,16,34,0.85)';
   roundRect(ctx, x - 10, y - 36, w + 20, h + 78, 10);
   ctx.fill();
   const zone = tensionZone(state);
-  ctx.fillStyle = zone === 'danger' ? '#ff8a7a' : zone === 'green' ? '#8af0b0' : '#ffe9b0';
+  ctx.fillStyle = zone === 'danger' ? '#ff8a7a' : surgeActive(state) ? '#ffb84d' : zone === 'green' ? '#8af0b0' : '#ffe9b0';
   ctx.font = '900 17px Georgia, serif';
+  const surging = surgeActive(state);
   const label = zone === 'danger' ? 'LINE SINGING — LET GO!' :
+    surging ? 'SURGE — EASE OFF, RIDE IT OUT!' :
     zone === 'green' ? 'IN THE GREEN — KEEP REELING' :
     zone === 'slack' ? 'TOO SLACK — REEL!' : 'HOLD TO REEL, EASE OFF IN THE RED';
   ctx.fillText(label, x, y - 14);
@@ -191,7 +194,7 @@ export function drawTensionBar(ctx, state) {
 export function drawLandedCard(ctx, state, t) {
   if (state.phase !== 'landed' || !state.lastCatch) return;
   const { species, kg, value, perfect } = state.lastCatch;
-  const x = 470, y = 150, w = 360, h = 128;
+  const x = 470, y = 140, w = 360, h = 146;
   const pop = Math.min(1, (state.landedClock || 0) * 5);
   ctx.save();
   ctx.translate(x + w / 2, y + h / 2);
@@ -216,5 +219,8 @@ export function drawLandedCard(ctx, state, t) {
   ctx.fillStyle = '#9fd8ff';
   ctx.font = '14px Georgia, serif';
   ctx.fillText(`Caught ${state.tallies.caught} · Species ${state.tallies.speciesSeen}/${SPECIES_COUNT}`, 20, 120);
+  ctx.fillStyle = '#ffd98a';
+  ctx.font = 'italic 600 13.5px Georgia, serif';
+  ctx.fillText(`${species.temperament} · feeding sign: ${species.feedingSign}`, 20, 139);
   ctx.restore();
 }

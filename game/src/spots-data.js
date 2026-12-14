@@ -1,4 +1,4 @@
-// spots-data.js — the eighteen waters of LANTERN RING.
+// spots-data.js — the six waters of LANTERN RING.
 // Each water has its own sky, colour, depth and unlock level; the
 // hour and tide clocks shift which schools the lantern finds there.
 
@@ -24,29 +24,18 @@ export const TIDES = [
   { id: 'low',   name: 'Low water',  depthBonus: -1 },
 ];
 
-// Eighteen waters, shallow millpond to the cathedral deep.
+// Six waters, shallow millpond to the blackwater deep. Each unlocks
+// by angler level and holds its own resident species.
 export const SPOTS = [
-  { id: 'millpond',     name: 'Millpond',      depth: 2, unlock: 1,  water: ['#2e6f8e', '#123c52'], shore: '#5a4632', note: 'Still water, patient minnows' },
-  { id: 'reedmarsh',    name: 'Reed Marsh',    depth: 2, unlock: 1,  water: ['#3a7d6b', '#173f36'], shore: '#4d5a33', note: 'Perch hide in the reed beds' },
-  { id: 'stonebridge',  name: 'Stone Bridge',  depth: 3, unlock: 2,  water: ['#35648f', '#16324d'], shore: '#6b6f78', note: 'Trout hold under the arch' },
-  { id: 'willowbend',   name: 'Willow Bend',   depth: 3, unlock: 3,  water: ['#2f7a7d', '#123f42'], shore: '#47603a', note: 'Carp rise at first light' },
-  { id: 'harboursteps', name: 'Harbour Steps', depth: 4, unlock: 4,  water: ['#2b5f8f', '#102f4a'], shore: '#5d5648', note: 'Pike patrol the moored boats' },
-  { id: 'kelpbeds',     name: 'Kelp Beds',     depth: 4, unlock: 5,  water: ['#256b63', '#0d3833'], shore: '#3f5a3a', note: 'Catfish root in the kelp' },
-  { id: 'sunkenchapel', name: 'Sunken Chapel', depth: 5, unlock: 6,  water: ['#3a4f8f', '#171f45'], shore: '#565064', note: 'Eels coil round the bell' },
-  { id: 'tidalflats',   name: 'Tidal Flats',   depth: 3, unlock: 7,  water: ['#4a8fa8', '#1d4a5e'], shore: '#8a7a58', note: 'Rays glide the flooding flats' },
-  { id: 'mirrorlake',   name: 'Mirror Lake',   depth: 4, unlock: 8,  water: ['#5a7fc8', '#24386e'], shore: '#4a5a6e', note: 'Koi worth a small fortune' },
-  { id: 'blackwater',   name: 'Blackwater',    depth: 6, unlock: 10, water: ['#1d2b52', '#070f26'], shore: '#2c2c38', note: 'Sturgeon older than the town' },
-  { id: 'lanternpier',  name: 'Lantern Pier',  depth: 5, unlock: 12, water: ['#1f6f7d', '#0a2e3d'], shore: '#6e5233', note: 'The pier lantern burns all dusk' },
-  { id: 'openreach',    name: 'The Open Reach', depth: 6, unlock: 15, water: ['#1b3a6e', '#050f28'], shore: '#3a3f52', note: 'Leviathans turn in the deep' },
-  { id: 'emberflats',   name: 'Ember Flats',   depth: 3, unlock: 3,  water: ['#3a9d8f', '#174f4a'], shore: '#7a7a52', note: 'Lantern light pools on the flats' },
-  { id: 'tidesteps',    name: 'Tide Steps',    depth: 4, unlock: 5,  water: ['#2b7f9e', '#123a52'], shore: '#5d6468', note: 'Stone steps down to cold water' },
-  { id: 'thermocline',  name: 'Thermocline',   depth: 4, unlock: 7,  water: ['#2e6fb8', '#142f5e'], shore: '#4a5a6e', note: 'Warm skin over a cold stair' },
-  { id: 'coldstair',    name: 'Cold Stair',    depth: 5, unlock: 9,  water: ['#2456a8', '#0d2450'], shore: '#3f4a5e', note: 'Cod hold on the fourth step' },
-  { id: 'bellbay',      name: 'Bell Bay',      depth: 5, unlock: 11, water: ['#1f7a8c', '#0b3648'], shore: '#5e5240', note: 'The whole bay rings like a bell' },
-  { id: 'cathedraldeep',name: 'Cathedral Deep',depth: 6, unlock: 14, water: ['#1c3f7d', '#081a3d'], shore: '#46405e', note: 'Oarfish drift the nave below' },
+  { id: 'millpond',     name: 'Millpond',      depth: 3, unlock: 1, water: ['#2e6f8e', '#123c52'], shore: '#5a4632', note: 'Still water, patient carp' },
+  { id: 'reedmarsh',    name: 'Reed Marsh',    depth: 3, unlock: 1, water: ['#3a7d6b', '#173f36'], shore: '#4d5a33', note: 'Perch hide in the reed beds' },
+  { id: 'harboursteps', name: 'Harbour Steps', depth: 4, unlock: 3, water: ['#2b5f8f', '#102f4a'], shore: '#5d5648', note: 'Pike patrol the moored boats' },
+  { id: 'mirrorlake',   name: 'Mirror Lake',   depth: 4, unlock: 5, water: ['#5a7fc8', '#24386e'], shore: '#4a5a6e', note: 'Koi worth a small fortune' },
+  { id: 'lanternpier',  name: 'Lantern Pier',  depth: 5, unlock: 7, water: ['#1f6f7d', '#0a2e3d'], shore: '#6e5233', note: 'The pier lantern burns all dusk' },
+  { id: 'blackwater',   name: 'Blackwater',    depth: 6, unlock: 9, water: ['#1d2b52', '#070f26'], shore: '#2c2c38', note: 'Sturgeon older than the town' },
 ];
 
-export const SPOT_COUNT = SPOTS.length; // 18
+export const SPOT_COUNT = SPOTS.length; // 6
 
 export function spotById(id) {
   return SPOTS.find((s) => s.id === id) || SPOTS[0];
@@ -59,4 +48,12 @@ export function hourAt(castsToday) {
 
 export function tideAt(castsToday) {
   return TIDES[Math.floor(castsToday / 4) % TIDES.length];
+}
+
+// The moon over the seven-day season: one phase a day, and the
+// brighter the moon the bolder the night fish.
+export const MOON_PHASES = ['New moon', 'Waxing crescent', 'Waxing moon',
+  'First quarter', 'Waxing gibbous', 'Full moon', 'Waning moon'];
+export function moonPhaseAt(day) {
+  return MOON_PHASES[(Math.max(1, day) - 1) % MOON_PHASES.length];
 }

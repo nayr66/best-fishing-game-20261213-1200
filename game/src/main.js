@@ -1,10 +1,10 @@
-// main.js — LANTERN RING: land the cast in the lantern's bullseye,
-// perfect-hook the bite, build the streak. A complete fishing game:
-// 288 species, 18 waters, 48 baits, 36 rods, 72 upgrades, 144 quests,
-// 6 depth layers. Ring the lantern, cast, fight on a tension line,
-// log every catch, sell the day at the shop. Keyboard and mouse.
+// main.js — LANTERN RING: bullseye casts, perfect hooks and surge
+// fights in a seven-day season: bank 6,000 coins. 24 species with
+// temperaments and feeding signs, 6 waters, 12 rods, 12 baits,
+// 24 upgrades, 36 quests, daily market orders at +60%, moon phases,
+// 6 depth layers. Ring the lantern, cast, fight, log, sell.
 
-import { newAnglerState, say } from './state.js';
+import { newAnglerState, say, SEASON_DAYS, BANK_GOAL } from './state.js';
 import { beginCharge, releaseCast, updateFlight, updateWaiting, strikeBite, updateBiteWindow, reelInEmpty } from './cast.js';
 import { updateFight } from './fight.js';
 import { createInput, ClickZones } from './input.js';
@@ -16,6 +16,8 @@ import { lanternReading } from './lantern-data.js';
 import { drawLanternRings } from './render-lantern.js';
 import { SPOTS, WEATHERS } from './spots-data.js';
 import { saveAngler, loadAngler } from './save.js';
+import { ordersForDay } from './market-data.js';
+import { moonPhaseAt } from './spots-data.js';
 import { sounds } from './audio.js';
 import { applyShot, shotClock } from './shots.js';
 
@@ -82,7 +84,7 @@ const hooks = {
       say(state, `${item.name} on the hook — draws ${item.draws}, bite x${item.bite}.`);
     } else if (kind === 'upgrade') {
       const rank = state.upgradeRanks[item.track];
-      if (rank >= 12) { say(state, `${item.name} is already at its best.`); return; }
+      if (rank >= 4) { say(state, `${item.name} is already at its best.`); return; }
       if (state.coins < item.price) {
         sounds.denied();
         say(state, `Not enough coins for ${item.name} (${item.price}c).`);
@@ -106,13 +108,29 @@ const hooks = {
 };
 
 function nextDay() {
+  if (state.day >= SEASON_DAYS) {
+    const banked = state.coins;
+    state.day = 1;
+    state.castsToday = 0;
+    state.dayLog = [];
+    state.phase = 'idle';
+    state.hooked = null;
+    state.orders = ordersForDay(1);
+    say(state, banked >= BANK_GOAL
+      ? `Season banked: ${banked} coins. The lantern guild pays out — a new season dawns.`
+      : `Season over at ${banked} of ${BANK_GOAL} coins. A new seven days dawns.`);
+    saveAngler(state);
+    return;
+  }
   state.day += 1;
   state.castsToday = 0;
   state.dayLog = [];
   state.phase = 'idle';
   state.hooked = null;
+  state.orders = ordersForDay(state.day);
   state.weather = WEATHERS[Math.floor(Math.random() * WEATHERS.length)];
-  say(state, `Day ${state.day} dawns, ${state.weather.name.toLowerCase()} over the water. Cast when ready.`);
+  say(state, `Day ${state.day} of ${SEASON_DAYS} dawns, ${moonPhaseAt(state.day).toLowerCase()}, ` +
+    `${state.weather.name.toLowerCase()} over the water. New market orders are pinned.`);
   saveAngler(state);
 }
 

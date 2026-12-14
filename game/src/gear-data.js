@@ -1,6 +1,6 @@
 // gear-data.js — rods, baits and upgrades: the shop's whole stock.
-// 36 rods (6 lines x 6 tiers), 48 baits (12 kinds x 4 grades) and
-// 72 upgrades (6 tracks x 12 ranks). Gear changes the cast, the
+// 12 rods (6 lines x 2 tiers), 12 baits (one per family they draw)
+// and 24 upgrades (6 tracks x 4 ranks). Gear changes the cast, the
 // lantern, the fight and the luck: the shop is a real choice.
 
 const ROD_LINES = [
@@ -11,7 +11,7 @@ const ROD_LINES = [
   { line: 'Basalt',    cast: 1.18, control: 1.28, luck: 0.7 },
   { line: 'Reedglass', cast: 1.3,  control: 1.16, luck: 1.1 },
 ];
-const ROD_TIERS = ['Apprentice', 'Journeyman', 'Warden', 'Master', 'Grandmaster', 'Lanternforged'];
+const ROD_TIERS = ['Warden', 'Master'];
 
 export function buildRodCatalogue() {
   const rods = [];
@@ -25,7 +25,7 @@ export function buildRodCatalogue() {
         cast: +(l.cast + ti * 0.09).toFixed(2),
         control: +(l.control + ti * 0.1).toFixed(2),
         luck: +(l.luck + ti * 0.55).toFixed(2),
-        price: Math.round(25 * Math.pow(1.9, ti) * (1 + li * 0.5)),
+        price: Math.round(90 * Math.pow(2.6, ti) * (1 + li * 0.45)),
       });
     });
   });
@@ -46,25 +46,21 @@ const BAIT_KINDS = [
   { kind: 'Bloodworm', draws: 'Eel',      bite: 1.26 },
   { kind: 'Glowchum',  draws: 'Oarfish',  bite: 1.42 },
 ];
-const BAIT_GRADES = ['Plain', 'Fresh', 'Prime', 'Royal'];
+const BAIT_NAMES = ['Plain Worm', 'Fresh Cricket', 'Prime Spinner',
+  'Doughball', 'Livebait', 'Glowgrub', 'Fresh Shrimp', 'Squidstrip',
+  'Minnowrig', 'Royal Crab', 'Bloodworm', 'Glowchum'];
 
 export function buildBaitCatalogue() {
-  const baits = [];
-  BAIT_KINDS.forEach((k, ki) => {
-    BAIT_GRADES.forEach((grade, gi) => {
-      baits.push({
-        id: `bait-${ki}-${gi}`,
-        name: `${grade} ${k.kind}`,
-        kind: k.kind,
-        grade: gi,
-        draws: k.draws,
-        bite: +(k.bite + gi * 0.07).toFixed(2),
-        luck: +(gi * 0.3).toFixed(2),
-        price: Math.round(8 * Math.pow(1.9, gi) * (1 + ki * 0.35)),
-      });
-    });
-  });
-  return baits;
+  return BAIT_KINDS.map((k, ki) => ({
+    id: `bait-${ki}-0`,
+    name: BAIT_NAMES[ki],
+    kind: k.kind,
+    grade: ki % 4,
+    draws: k.draws,
+    bite: +(k.bite + (ki % 4) * 0.05).toFixed(2),
+    luck: +((ki % 4) * 0.3).toFixed(2),
+    price: Math.round(24 * (1 + ki * 0.55)),
+  }));
 }
 
 const UPGRADE_TRACKS = [
@@ -75,7 +71,7 @@ const UPGRADE_TRACKS = [
   { track: 'chart',   name: 'Depth Chart',    blurb: 'Depth layers read true at range' },
   { track: 'hull',    name: 'Harbour Ledger', blurb: 'Quests and day sales pay a premium' },
 ];
-const UPGRADE_RANKS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+const UPGRADE_RANKS = ['I', 'II', 'III', 'IV'];
 
 export function buildUpgradeCatalogue() {
   const upgrades = [];
@@ -87,16 +83,16 @@ export function buildUpgradeCatalogue() {
         track: t.track,
         rank: ri,
         blurb: t.blurb,
-        price: Math.round(45 * Math.pow(1.9, ri) * (1 + ti * 0.4)),
+        price: Math.round(70 * Math.pow(2.1, ri) * (1 + ti * 0.35)),
       });
     });
   });
   return upgrades;
 }
 
-export const RODS = buildRodCatalogue();       // 36
-export const BAITS = buildBaitCatalogue();     // 48
-export const UPGRADES = buildUpgradeCatalogue(); // 72
+export const RODS = buildRodCatalogue();       // 12
+export const BAITS = buildBaitCatalogue();     // 12
+export const UPGRADES = buildUpgradeCatalogue(); // 24
 export const ROD_COUNT = RODS.length;
 export const BAIT_COUNT = BAITS.length;
 export const UPGRADE_COUNT = UPGRADES.length;

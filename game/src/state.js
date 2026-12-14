@@ -1,10 +1,15 @@
-// state.js — one angler, one day, one sounding line in the water.
+// state.js — one angler, a seven-day season, one line in the water.
 // Holds the whole game state and the tallies the log, shop and quest
 // board read. Phases: idle, charging, flying, waiting, bite, fighting,
-// landed, snapped. Depth layer, lantern colour, counter and day's worth here.
+// landed, snapped. The season: bank 6,000 coins in seven days, with
+// daily market orders paying a premium on the species buyers want.
 
 import { SPOTS, hourAt, tideAt, WEATHERS } from './spots-data.js';
 import { rodById, baitById } from './gear-data.js';
+import { ordersForDay, openOrderFor } from './market-data.js';
+
+export const SEASON_DAYS = 7;
+export const BANK_GOAL = 6000;
 
 export function newAnglerState() {
   return {
@@ -35,6 +40,7 @@ export function newAnglerState() {
     message: 'Hold SPACE or the mouse to charge your cast.',
     messageClock: 0,
     dayLog: [],   // today's catches: { name, kg, value, tierName, tierColor }
+    orders: ordersForDay(1), // today's market orders, +60% on a match
     streak: 0,
     tallies: {
       caught: 0, speciesSeen: 0, rarePlus: 0, legendaryPlus: 0,
@@ -92,12 +98,15 @@ export function say(state, text) {
 
 // Record a landed fish: counter, log, coins, tallies, level.
 export function recordCatch(state, species, kg, perfect) {
+  const order = openOrderFor(state, species.name);
+  const orderMul = order ? 1 + order.bonusPct / 100 : 1;
   const value = Math.round(species.value * (0.7 + kg / Math.max(0.1, species.baseKg) * 0.5) *
-    sellMultiplier(state));
+    sellMultiplier(state) * orderMul);
   const entry = {
     name: species.name, kg: +kg.toFixed(2), value,
     tierName: species.tierName, tierColor: species.tierColor,
     hour: currentHour(state).name, spot: currentSpot(state).name,
+    order: !!order,
   };
   state.dayLog.unshift(entry);
   state.coins += value;

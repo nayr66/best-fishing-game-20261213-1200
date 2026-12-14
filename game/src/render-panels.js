@@ -1,13 +1,15 @@
 // render-panels.js — log, shop, almanac, quests and waters.
 // The right-hand panel is where the day is accounted: the log lists
-// every catch with its worth, the shop sells gear that changes cast
-// and lantern, the almanac fills 288 species, 144 quests, 18 waters.
+// every catch with its worth and the market orders it filled, the
+// shop sells gear, the almanac records 24 named species with their
+// temperaments and feeding signs, 36 quests, 6 waters.
 
 import { SPECIES, SPECIES_COUNT, RARITY_TIERS } from './species-data.js';
 import { SPOTS, SPOT_COUNT } from './spots-data.js';
 import { RODS, BAITS, UPGRADES, ROD_COUNT, BAIT_COUNT, UPGRADE_COUNT } from './gear-data.js';
 import { QUESTS, QUEST_COUNT, questProgress } from './quests-data.js';
-import { dayWorth, dayWeightKg, currentRod, currentBait } from './state.js';
+import { dayWorth, dayWeightKg, currentRod, currentBait, BANK_GOAL, SEASON_DAYS } from './state.js';
+import { orderFilled } from './market-data.js';
 import { drawFish, drawFishSilhouette } from './render-fish.js';
 import { PANEL_X, PANEL_W, roundRect } from './render-hud.js';
 
@@ -48,13 +50,25 @@ export function drawLogPanel(ctx, state) {
   ctx.fillText(`Caught ${state.tallies.caught}`, PANEL_X + PANEL_W - 32, TOP + 100);
   ctx.fillText(`Species ${state.tallies.speciesSeen}/${SPECIES_COUNT}`, PANEL_X + PANEL_W - 32, TOP + 124);
   ctx.textAlign = 'left';
-  let y = TOP + 166;
+  // Daily market orders: what the buyers want, and what is filled.
+  ctx.fillStyle = 'rgba(46,158,91,0.22)';
+  roundRect(ctx, PANEL_X + 16, TOP + 144, PANEL_W - 32, 48, 10);
+  ctx.fill();
+  ctx.fillStyle = '#8af0b0';
+  ctx.font = '900 13px Georgia, serif';
+  ctx.fillText('DAILY MARKET ORDERS — +60% ON A MATCH', PANEL_X + 32, TOP + 164);
+  ctx.fillStyle = '#e6f4e8';
+  ctx.font = '600 13.5px Georgia, serif';
+  const orderLine = (state.orders || []).map((o) =>
+    `${o.speciesName} ${Math.min(o.qty, orderFilled(state, o))}/${o.qty}`).join('  ·  ');
+  ctx.fillText(orderLine, PANEL_X + 32, TOP + 184);
+  let y = TOP + 218;
   if (state.dayLog.length === 0) {
     ctx.fillStyle = '#9fb6cc';
     ctx.font = '15px Georgia, serif';
     ctx.fillText('No fish yet today. The water is waiting.', PANEL_X + 18, y + 8);
   }
-  state.dayLog.slice(0, 11).forEach((c) => {
+  state.dayLog.slice(0, 8).forEach((c) => {
     ctx.fillStyle = c.tierColor;
     ctx.beginPath();
     ctx.arc(PANEL_X + 28, y - 5, 6, 0, Math.PI * 2);
@@ -64,7 +78,7 @@ export function drawLogPanel(ctx, state) {
     ctx.fillText(c.name, PANEL_X + 44, y);
     ctx.fillStyle = '#9fb6cc';
     ctx.font = '13px Georgia, serif';
-    ctx.fillText(`${c.tierName} · ${c.hour} · ${c.spot}`, PANEL_X + 44, y + 17);
+    ctx.fillText(`${c.tierName} · ${c.hour} · ${c.spot}${c.order ? ' · order +60%' : ''}`, PANEL_X + 44, y + 17);
     ctx.textAlign = 'right';
     ctx.fillStyle = '#ffe9b0';
     ctx.font = '700 16px Georgia, serif';
@@ -77,8 +91,23 @@ export function drawLogPanel(ctx, state) {
   });
   ctx.fillStyle = '#9fb6cc';
   ctx.font = '13px Georgia, serif';
-  ctx.fillText(`Streak ${state.streak} · Perfect hooks ${state.tallies.perfectHooks} · Quests ${Object.keys(state.doneQuests).length}/${QUEST_COUNT}`, PANEL_X + 18, 680);
-  ctx.fillText(`Best day ${state.tallies.bestDayValue}c · Heaviest ${state.tallies.heaviestKg} kg · Waters fished ${state.tallies.spotsFished}/18`, PANEL_X + 18, 706);
+  // Season bank bar: the seven-day goal, always in the log.
+  ctx.fillStyle = '#ffd98a';
+  ctx.font = '900 13px Georgia, serif';
+  ctx.fillText(`SEASON BANK — DAY ${state.day} OF ${SEASON_DAYS}`, PANEL_X + 18, 642);
+  ctx.textAlign = 'right';
+  ctx.fillText(`${state.coins.toLocaleString('en-US')} / ${BANK_GOAL.toLocaleString('en-US')} coins`, PANEL_X + PANEL_W - 18, 642);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = 'rgba(255,255,255,0.14)';
+  roundRect(ctx, PANEL_X + 18, 650, PANEL_W - 36, 10, 5);
+  ctx.fill();
+  ctx.fillStyle = '#57e6a3';
+  roundRect(ctx, PANEL_X + 18, 650, (PANEL_W - 36) * Math.min(1, state.coins / BANK_GOAL), 10, 5);
+  ctx.fill();
+  ctx.fillStyle = '#9fb6cc';
+  ctx.font = '13px Georgia, serif';
+  ctx.fillText(`Streak ${state.streak} · Perfect hooks ${state.tallies.perfectHooks} · Quests ${Object.keys(state.doneQuests).length}/${QUEST_COUNT}`, PANEL_X + 18, 682);
+  ctx.fillText(`Best day ${state.tallies.bestDayValue}c · Heaviest ${state.tallies.heaviestKg} kg · Waters fished ${state.tallies.spotsFished}/${SPOT_COUNT}`, PANEL_X + 18, 706);
 }
 
 function shopRow(ctx, state, zones, hooks, item, y, owned, equipped, kind) {
@@ -133,8 +162,8 @@ export function drawShopPanel(ctx, state, zones, hooks) {
   section('UPGRADES — line, lantern, creel, reel, chart, ledger');
   ['line', 'lantern', 'creel', 'reel', 'chart', 'hull'].forEach((track) => {
     const rank = state.upgradeRanks[track] || 0;
-    const item = UPGRADES.find((u) => u.track === track && u.rank === Math.min(11, rank));
-    const maxed = rank >= 12;
+    const item = UPGRADES.find((u) => u.track === track && u.rank === Math.min(3, rank));
+    const maxed = rank >= 4;
     shopRow(ctx, state, zones, hooks,
       maxed ? { ...item, name: `${item.name} — MAX` } : item, y, false, maxed, 'upgrade');
     y += 36;
@@ -146,18 +175,29 @@ export function drawShopPanel(ctx, state, zones, hooks) {
 
 export function drawAlmanacPanel(ctx, state) {
   panelShell(ctx, 'Species Almanac',
-    `${state.tallies.speciesSeen} of ${SPECIES_COUNT} species recorded`);
-  const cols = 16, cellW = (PANEL_W - 32) / cols, cellH = 24;
+    `${state.tallies.speciesSeen} of ${SPECIES_COUNT} species recorded · signs and temperaments`);
+  const cols = 3, cellW = (PANEL_W - 28) / cols, cellH = 64;
   SPECIES.forEach((species, i) => {
-    const cx = PANEL_X + 16 + (i % cols) * cellW + cellW / 2;
-    const cy = TOP + 84 + Math.floor(i / cols) * cellH;
-    if (state.seenSpecies[species.id]) {
-      drawFish(ctx, cx, cy, 20, species, {});
-    } else {
-      drawFishSilhouette(ctx, cx, cy, 20, species);
-    }
+    const x = PANEL_X + 14 + (i % cols) * cellW;
+    const y = TOP + 72 + Math.floor(i / cols) * cellH;
+    const seen = !!state.seenSpecies[species.id];
+    ctx.fillStyle = seen ? 'rgba(70,90,130,0.30)' : 'rgba(40,50,76,0.30)';
+    roundRect(ctx, x + 3, y + 3, cellW - 6, cellH - 6, 8);
+    ctx.fill();
+    if (seen) drawFish(ctx, x + cellW / 2, y + 20, 52, species, {});
+    else drawFishSilhouette(ctx, x + cellW / 2, y + 20, 52, species);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = seen ? '#fff4e0' : '#7d8aa0';
+    ctx.font = '700 12px Georgia, serif';
+    ctx.fillText(species.name, x + cellW / 2, y + 42);
+    ctx.fillStyle = seen ? species.tierColor : '#5d6a80';
+    ctx.font = '600 10.5px Georgia, serif';
+    ctx.fillText(seen
+      ? `${species.temperament} · ${species.feedingSign}`
+      : 'not yet recorded', x + cellW / 2, y + 56);
+    ctx.textAlign = 'left';
   });
-  let y = TOP + 84 + 18 * cellH + 26;
+  let y = TOP + 72 + 8 * cellH + 24;
   RARITY_TIERS.forEach((tier, i) => {
     const x = PANEL_X + 18 + (i % 3) * 124;
     const yy = y + Math.floor(i / 3) * 22;
@@ -172,7 +212,7 @@ export function drawAlmanacPanel(ctx, state) {
 }
 
 export function drawQuestsPanel(ctx, state, zones, hooks) {
-  panelShell(ctx, 'Harbour Board', `${QUEST_COUNT} quests from 12 patrons`);
+  panelShell(ctx, 'Harbour Board', `${QUEST_COUNT} quests from 12 patrons · season day ${state.day} of ${SEASON_DAYS}`);
   let y = TOP + 82;
   const open = QUESTS.filter((q) => !state.doneQuests[q.id]).slice(0, 9);
   open.forEach((quest) => {
@@ -213,7 +253,7 @@ export function drawSpotsPanel(ctx, state, zones, hooks) {
   panelShell(ctx, 'Fishing Waters', `${SPOT_COUNT} waters · angler level ${state.level} · click to travel`);
   SPOTS.forEach((spot, i) => {
     const col = i % 2, row = Math.floor(i / 2);
-    const x = PANEL_X + 14 + col * 184, y = TOP + 72 + row * 44, w = 176, h = 38;
+    const x = PANEL_X + 14 + col * 184, y = TOP + 72 + row * 86, w = 176, h = 78;
     const unlocked = state.level >= spot.unlock;
     const here = state.spotId === spot.id;
     ctx.fillStyle = here ? 'rgba(184,74,58,0.40)' : 'rgba(70,90,130,0.28)';
@@ -223,14 +263,14 @@ export function drawSpotsPanel(ctx, state, zones, hooks) {
     swatch.addColorStop(0, spot.water[0]);
     swatch.addColorStop(1, spot.water[1]);
     ctx.fillStyle = unlocked ? swatch : '#2a3247';
-    roundRect(ctx, x + 6, y + 6, 28, 26, 5);
+    roundRect(ctx, x + 6, y + 6, 28, 40, 5);
     ctx.fill();
     ctx.fillStyle = unlocked ? '#fff4e0' : '#7d8aa0';
     ctx.font = '700 12.5px Georgia, serif';
-    ctx.fillText(spot.name, x + 40, y + 17);
+    ctx.fillText(spot.name, x + 40, y + 22);
     ctx.fillStyle = '#9fb6cc';
     ctx.font = '11px Georgia, serif';
-    ctx.fillText(unlocked ? `depth ${spot.depth} layers · ${spot.note}` : `unlocks Lv ${spot.unlock}`, x + 40, y + 32);
+    ctx.fillText(unlocked ? `depth ${spot.depth} layers` : `unlocks Lv ${spot.unlock}`, x + 40, y + 40);
     if (here) {
       ctx.textAlign = 'right';
       ctx.fillStyle = '#ffd94d';

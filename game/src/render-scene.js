@@ -148,7 +148,7 @@ export function drawWater(ctx, state, t) {
 export function drawAmbientFish(ctx, state, t) {
   const rng = seededRand(state.day * 13 + 5);
   for (let i = 0; i < 6; i++) {
-    const species = SPECIES[Math.floor(rng() * 288)];
+    const species = SPECIES[Math.floor(rng() * SPECIES.length)];
     const speed = 12 + rng() * 20;
     const span = SCENE_W - 360;
     const x = 380 + ((rng() * span + t * speed * (i % 2 ? 1 : -1)) % span + span) % span;
@@ -318,12 +318,12 @@ export function drawLineAndFish(ctx, state, t, tip) {
   let fx = b.x, fy = b.y;
   if (phase === 'fighting' && state.hooked) {
     const run = state.lineOut;
-    fx = 430 + run * 380 + Math.sin(t * 2.2) * 26;
-    fy = WATER_Y + 66 + Math.sin(t * 3.1) * 30 + run * 60;
+    fx = 420 + run * 300 + Math.sin(t * 2.2) * 22;
+    fy = WATER_Y + 58 + Math.sin(t * 3.1) * 24 + run * 52;
     if (Math.sin(t * 0.9) > 0.82) fy = WATER_Y - 34; // leaps clear
   }
   if (phase === 'landed' && state.lastCatch) {
-    fx = 392; fy = WATER_Y - 120 + Math.sin(t * 5) * 7;
+    fx = 408; fy = WATER_Y - 62 + Math.sin(t * 5) * 6;
   }
   // Line: catenary slack when waiting, near-straight under tension.
   const taut = phase === 'fighting' ? state.tension : phase === 'bite' ? 0.8 : 0.18;
@@ -368,7 +368,7 @@ export function drawLineAndFish(ctx, state, t, tip) {
   if ((phase === 'fighting' && state.hooked) || (phase === 'landed' && state.lastCatch)) {
     const species = phase === 'fighting' ? state.hooked.species : state.lastCatch.species;
     const kg = phase === 'fighting' ? state.hooked.kg : state.lastCatch.kg;
-    const len = Math.max(74, Math.min(230, 62 + Math.sqrt(kg) * 52));
+    const len = Math.max(70, Math.min(168, 54 + Math.sqrt(kg) * 38));
     if (fy > WATER_Y) {
       ctx.fillStyle = 'rgba(200,235,255,0.25)';
       ctx.beginPath();

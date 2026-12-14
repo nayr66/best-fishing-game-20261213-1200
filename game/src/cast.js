@@ -69,7 +69,11 @@ export function updateWaiting(state, dt) {
     const kg = +(species.baseKg * (0.55 + Math.random() * 1.15)).toFixed(2);
     state.hooked = { species, kg, perfect: false };
     state.phase = 'bite';
-    state.biteWindow = 0.85;
+    // Temperament sets the strike window: greedy fish commit and
+    // linger, wary ones are gone in a blink.
+    state.biteWindow = species.temperament === 'Greedy' ? 1.1 :
+      species.temperament === 'Wary' ? 0.55 :
+      species.temperament === 'Shy' ? 0.7 : 0.85;
     sounds.bite();
     say(state, 'BITE! The bobber dives — strike now!');
   }

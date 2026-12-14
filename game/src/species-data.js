@@ -1,7 +1,8 @@
-// species-data.js — the 288 fish of the lantern waters.
-// Twenty-four families, twelve forms each. Every form is a real,
-// catchable species with its own colours, size, depth layer, hour,
-// lantern colour it answers and price. Rarity: Common to Mythic.
+// species-data.js — the 24 fish of the lantern waters.
+// One named species per family, each with its own temperament, the
+// feeding sign it leaves on the water, depth layer, hour, lantern
+// colour it answers and price. Rarity: Common to Mythic. The almanac
+// is a collection you can read, not a grid of dots.
 
 export const RARITY_TIERS = [
   { name: 'Common',    color: '#b8c4c9', weight: 46, valueMul: 1 },
@@ -60,75 +61,86 @@ const FAMILIES = [
   { family: 'Oarfish', body: 'ribbon', hue: 320, depth: 6, fight: 1.9, baseKg: 9.5 },
 ];
 
-// Twelve forms per family: prefix, rarity step, pattern, hour.
+// The twenty-four: form, rarity, pattern, hour, home water,
+// temperament (how it fights and how long the bite window lasts)
+// and feeding sign (what to watch for on the surface).
 const FORMS = [
-  { prefix: 'Dusk',    tier: 0, pattern: 'plain',   hour: 'dusk' },
-  { prefix: 'Pale',    tier: 0, pattern: 'plain',   hour: 'dawn' },
-  { prefix: 'Reed',    tier: 0, pattern: 'stripe',  hour: 'day' },
-  { prefix: 'Mud',     tier: 0, pattern: 'mottle',  hour: 'day' },
-  { prefix: 'Glass',   tier: 1, pattern: 'stripe',  hour: 'dawn' },
-  { prefix: 'Ember',   tier: 1, pattern: 'spots',   hour: 'dusk' },
-  { prefix: 'Frost',   tier: 1, pattern: 'plain',   hour: 'night' },
-  { prefix: 'Copper',  tier: 2, pattern: 'spots',   hour: 'day' },
-  { prefix: 'Velvet',  tier: 2, pattern: 'mottle',  hour: 'night' },
-  { prefix: 'Gilded',  tier: 3, pattern: 'stripe',  hour: 'dusk' },
-  { prefix: 'Moonlit', tier: 4, pattern: 'spots',   hour: 'night' },
-  { prefix: 'Firstlight', tier: 5, pattern: 'glow', hour: 'dawn' },
+  { prefix: 'Dusk',    tier: 0, pattern: 'plain',   hour: 'dusk',  home: 'lanternpier',  temper: 'Greedy',  sign: 'surface rings' },
+  { prefix: 'Reed',    tier: 0, pattern: 'stripe',  hour: 'day',   home: 'reedmarsh',    temper: 'Greedy',  sign: 'reed tremble' },
+  { prefix: 'Glass',   tier: 1, pattern: 'stripe',  hour: 'dawn',  home: 'mirrorlake',   temper: 'Wary',    sign: 'shadow darts' },
+  { prefix: 'Mud',     tier: 0, pattern: 'mottle',  hour: 'day',   home: 'millpond',     temper: 'Patient', sign: 'mud clouds' },
+  { prefix: 'Ember',   tier: 1, pattern: 'spots',   hour: 'dusk',  home: 'harboursteps', temper: 'Bold',    sign: 'baitfish scatter' },
+  { prefix: 'Velvet',  tier: 2, pattern: 'mottle',  hour: 'night', home: 'blackwater',   temper: 'Patient', sign: 'bottom bubbles' },
+  { prefix: 'Frost',   tier: 1, pattern: 'plain',   hour: 'night', home: 'reedmarsh',    temper: 'Shy',     sign: 'weed sway' },
+  { prefix: 'Copper',  tier: 2, pattern: 'spots',   hour: 'day',   home: 'harboursteps', temper: 'Patient', sign: 'deep rolls' },
+  { prefix: 'Gilded',  tier: 3, pattern: 'stripe',  hour: 'dawn',  home: 'mirrorlake',   temper: 'Greedy',  sign: 'petal rings' },
+  { prefix: 'Pale',    tier: 2, pattern: 'plain',   hour: 'dawn',  home: 'harboursteps', temper: 'Calm',    sign: 'sand ripples' },
+  { prefix: 'Glow',    tier: 3, pattern: 'glow',    hour: 'night', home: 'lanternpier',  temper: 'Bold',    sign: 'light pulses' },
+  { prefix: 'Firstlight', tier: 5, pattern: 'glow', hour: 'dawn',  home: 'blackwater',   temper: 'Wary',    sign: 'swell, no wind' },
+  { prefix: 'Copper',  tier: 2, pattern: 'spots',   hour: 'day',   home: 'harboursteps', temper: 'Bold',    sign: 'dock shadows' },
+  { prefix: 'Ember',   tier: 1, pattern: 'spots',   hour: 'dusk',  home: 'lanternpier',  temper: 'Bold',    sign: 'silver leaps' },
+  { prefix: 'Pale',    tier: 0, pattern: 'plain',   hour: 'dawn',  home: 'harboursteps', temper: 'Greedy',  sign: 'surface flicker' },
+  { prefix: 'Mud',     tier: 0, pattern: 'mottle',  hour: 'day',   home: 'blackwater',   temper: 'Patient', sign: 'line ticks' },
+  { prefix: 'Glass',   tier: 1, pattern: 'stripe',  hour: 'day',   home: 'lanternpier',  temper: 'Greedy',  sign: 'foam streaks' },
+  { prefix: 'Dusk',    tier: 0, pattern: 'plain',   hour: 'dusk',  home: 'millpond',     temper: 'Greedy',  sign: 'glitter schools' },
+  { prefix: 'Velvet',  tier: 2, pattern: 'mottle',  hour: 'night', home: 'blackwater',   temper: 'Shy',     sign: 'sand sighs' },
+  { prefix: 'Ember',   tier: 1, pattern: 'spots',   hour: 'dusk',  home: 'lanternpier',  temper: 'Bold',    sign: 'red flashes' },
+  { prefix: 'Copper',  tier: 2, pattern: 'spots',   hour: 'day',   home: 'harboursteps', temper: 'Patient', sign: 'rock shadows' },
+  { prefix: 'Gilded',  tier: 3, pattern: 'stripe',  hour: 'dusk',  home: 'lanternpier',  temper: 'Bold',    sign: 'fin cuts' },
+  { prefix: 'Moonlit', tier: 4, pattern: 'spots',   hour: 'night', home: 'blackwater',   temper: 'Wary',    sign: 'gull silence' },
+  { prefix: 'Moonlit', tier: 4, pattern: 'spots',   hour: 'night', home: 'blackwater',   temper: 'Shy',     sign: 'ribbon glow' },
 ];
-
-const SPOT_AFFINITY = ['millpond', 'reedmarsh', 'stonebridge', 'willowbend',
-  'harboursteps', 'kelpbeds', 'sunkenchapel', 'tidalflats', 'mirrorlake',
-  'blackwater', 'lanternpier', 'openreach', 'emberflats', 'tidesteps',
-  'thermocline', 'coldstair', 'bellbay', 'cathedraldeep'];
 
 function hsl(h, s, l) { return `hsl(${((h % 360) + 360) % 360} ${s}% ${l}%)`; }
 
-// Build the full 288-species almanac from the family and form tables.
+// Build the 24-species almanac from the family and form tables.
 export function buildSpeciesAlmanac() {
-  const species = [];
-  FAMILIES.forEach((fam, fi) => {
-    FORMS.forEach((form, fo) => {
-      const tier = RARITY_TIERS[form.tier];
-      const hue = fam.hue + fo * 9 - 40;
-      const kg = +(fam.baseKg * (0.7 + fo * 0.22)).toFixed(2);
-      species.push({
-        id: fi * 12 + fo,
-        name: `${form.prefix} ${fam.family}`,
-        family: fam.family,
-        body: fam.body,
-        pattern: form.pattern,
-        tier: form.tier,
-        tierName: tier.name,
-        tierColor: tier.color,
-        depth: Math.min(6, fam.depth + (fo > 8 ? 1 : 0)),
-        hour: form.hour,
-        tone: LANTERN_COLOURS[(fi + fo) % LANTERN_COLOURS.length].id,
-        homeSpot: SPOT_AFFINITY[(fi * 5 + fo * 7) % SPOT_AFFINITY.length],
-        fight: +(fam.fight * (0.8 + form.tier * 0.35)).toFixed(2),
-        baseKg: kg,
-        value: Math.round(6 * tier.valueMul * (0.6 + kg * 0.55)),
-        colors: {
-          body: hsl(hue, 55 + form.tier * 6, 42 + (fo % 3) * 7),
-          belly: hsl(hue, 45, 78),
-          fin: hsl(hue + 40, 70, 55),
-          stripe: hsl(hue - 30, 65, 30),
-        },
-      });
-    });
+  return FAMILIES.map((fam, fi) => {
+    const form = FORMS[fi];
+    const tier = RARITY_TIERS[form.tier];
+    const hue = fam.hue + form.tier * 14 - 20;
+    const kg = +(fam.baseKg * (0.9 + form.tier * 0.18)).toFixed(2);
+    return {
+      id: fi,
+      name: `${form.prefix} ${fam.family}`,
+      family: fam.family,
+      body: fam.body,
+      pattern: form.pattern,
+      tier: form.tier,
+      tierName: tier.name,
+      tierColor: tier.color,
+      depth: fam.depth,
+      hour: form.hour,
+      temperament: form.temper,
+      feedingSign: form.sign,
+      tone: LANTERN_COLOURS[fi % LANTERN_COLOURS.length].id,
+      homeSpot: form.home,
+      fight: +(fam.fight * (0.8 + form.tier * 0.3)).toFixed(2),
+      baseKg: kg,
+      value: Math.round(6 * tier.valueMul * (0.6 + kg * 0.55)),
+      colors: {
+        body: hsl(hue, 55 + form.tier * 6, 42 + (fi % 3) * 7),
+        belly: hsl(hue, 45, 78),
+        fin: hsl(hue + 40, 70, 55),
+        stripe: hsl(hue - 30, 65, 30),
+      },
+    };
   });
-  return species;
 }
 
 export const SPECIES = buildSpeciesAlmanac();
-export const SPECIES_COUNT = SPECIES.length; // 288
+export const SPECIES_COUNT = SPECIES.length; // 24
 
 // Species in the lantern-lit depth layer here, now: the layer you
 // chose is the layer that bites, shallow commons straying one down.
 export function speciesPoolAt(spotId, hour, toneId, depth) {
-  return SPECIES.filter((s) =>
+  const near = SPECIES.filter((s) =>
     (s.depth === depth || (s.tier <= 1 && s.depth === depth - 1)) &&
     (s.homeSpot === spotId || s.tier <= 2) &&
     (s.hour === hour || s.tier <= 1));
+  if (near.length) return near;
+  const sameDepth = SPECIES.filter((s) => Math.abs(s.depth - depth) <= 1);
+  return sameDepth.length ? sameDepth : SPECIES;
 }
 
 // Weighted pick: rarity weight, boosted by matching light and home spot.

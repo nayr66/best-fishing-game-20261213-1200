@@ -8,10 +8,23 @@ import { greenHalfWidth, recordCatch, say } from './state.js';
 import { sounds } from './audio.js';
 
 export function fishSurge(state, t) {
-  const fight = state.hooked ? state.hooked.species.fight : 1;
+  const species = state.hooked ? state.hooked.species : null;
+  const fight = species ? species.fight : 1;
+  // Temperament is how the fish fights: bold fish surge hard and
+  // often, shy ones barely pull until they bolt.
+  const temperMul = !species ? 1 :
+    species.temperament === 'Bold' ? 1.35 :
+    species.temperament === 'Wary' ? 1.15 :
+    species.temperament === 'Shy' ? 0.7 :
+    species.temperament === 'Calm' ? 0.8 : 1;
   const wave = Math.sin(t * 1.7) * 0.5 + Math.sin(t * 4.3 + 1.2) * 0.32 +
     Math.sin(t * 0.53) * 0.45;
-  return Math.max(0, wave) * fight;
+  return Math.max(0, wave) * fight * temperMul;
+}
+
+// A surge the angler must ride out: tension climbs even off the reel.
+export function surgeActive(state) {
+  return !!state.hooked && fishSurge(state, state.fightClock) > 0.85;
 }
 
 // Advance the fight one tick. Returns 'landed', 'snapped', 'escaped' or null.

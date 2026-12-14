@@ -93,4 +93,22 @@ export function drawLanternRings(ctx, state, t, zones, hooks) {
   ctx.fill();
   ctx.font = '900 12.5px Georgia, serif';
   ctx.fillText('BULLSEYE RING — drop here', 360, ty - 10);
+  // The ring itself on the surface: where a bullseye cast lands.
+  if (state.bullseye) {
+    ctx.strokeStyle = 'rgba(255,217,138,0.95)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(tx, WATER_Y + 5, 118, 24, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,184,77,0.55)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(tx, WATER_Y + 5, 74, 15, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#ffe9a8';
+    ctx.font = '900 12px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('BULLSEYE', tx, WATER_Y - 12);
+    ctx.textAlign = 'left';
+  }
 }
