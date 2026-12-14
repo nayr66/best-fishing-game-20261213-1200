@@ -1,7 +1,7 @@
 // state.js — one angler, one day, one sounding line in the water.
 // Holds the whole game state and the tallies the log, shop and quest
 // board read. Phases: idle, charging, flying, waiting, bite, fighting,
-// landed, snapped. Echo layer, ping tone, counter and day's worth here.
+// landed, snapped. Depth layer, lantern colour, counter and day's worth here.
 
 import { SPOTS, hourAt, tideAt, WEATHERS } from './spots-data.js';
 import { rodById, baitById } from './gear-data.js';
@@ -13,13 +13,13 @@ export function newAnglerState() {
     castsToday: 0,
     spotId: 'millpond',
     toneId: 'amber',
-    echoLayer: 3,
-    echoPingClock: null,
+    depthLayer: 3,
+    ringClock: null,
     rodId: 'rod-0-0',
     baitId: 'bait-0-0',
     ownedRods: ['rod-0-0'],
     ownedBaits: ['bait-0-0'],
-    upgradeRanks: { line: 0, sounder: 0, creel: 0, reel: 0, chart: 0, hull: 0 },
+    upgradeRanks: { line: 0, lantern: 0, creel: 0, reel: 0, chart: 0, hull: 0 },
     coins: 120,
     level: 1,
     xp: 0,
@@ -40,7 +40,7 @@ export function newAnglerState() {
       caught: 0, speciesSeen: 0, rarePlus: 0, legendaryPlus: 0,
       heaviestKg: 0, bestDayValue: 0, spotsFished: 1, perfectHooks: 0,
       bestStreak: 0, coinsEarned: 0, nightCaught: 0, toneCaught: 0,
-      echoPings: 0, deepCaught: 0, layersSeen: 0,
+      ringCasts: 0, deepCaught: 0, layersSeen: 0,
     },
     seenSpecies: {},
     fishedSpots: { millpond: true },
@@ -68,10 +68,10 @@ export function dayWeightKg(state) {
   return +state.dayLog.reduce((sum, c) => sum + c.kg, 0).toFixed(1);
 }
 
-// Luck from rod, bait and sounder array, fed into the species roll.
+// Luck from rod, bait and lantern array, fed into the species roll.
 export function totalLuck(state) {
   return currentRod(state).luck + currentBait(state).luck +
-    (state.upgradeRanks.sounder || 0) * 0.3;
+    (state.upgradeRanks.lantern || 0) * 0.3;
 }
 
 // Sell multiplier from the creel track.

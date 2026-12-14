@@ -2,13 +2,13 @@
 // Only progress is stored: coins, gear, tallies, seen species, quests.
 // A fresh visit with no save starts at the millpond on day one.
 
-const SAVE_KEY = 'soundline-save-v1';
+const SAVE_KEY = 'lantern-ring-save-v1';
 
 export function saveAngler(state) {
   try {
     const data = {
       day: state.day, coins: state.coins, level: state.level, xp: state.xp,
-      spotId: state.spotId, toneId: state.toneId, echoLayer: state.echoLayer,
+      spotId: state.spotId, toneId: state.toneId, depthLayer: state.depthLayer,
       rodId: state.rodId, baitId: state.baitId,
       ownedRods: state.ownedRods, ownedBaits: state.ownedBaits,
       upgradeRanks: state.upgradeRanks, tallies: state.tallies,

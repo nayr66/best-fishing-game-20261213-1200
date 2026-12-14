@@ -4,7 +4,7 @@
 // banner and the landed-fish card. Interface stays out of the water:
 // one top bar, one bottom strip, panels on the right.
 
-import { SPECIES_COUNT, ECHO_TONES } from './species-data.js';
+import { SPECIES_COUNT, LANTERN_COLOURS } from './species-data.js';
 import { currentHour, currentTide, currentSpot, dayWorth, greenHalfWidth } from './state.js';
 import { tensionZone } from './fight.js';
 
@@ -26,16 +26,16 @@ export function drawTopBar(ctx, state, zones, hooks) {
   ctx.fillStyle = 'rgba(10,16,34,0.88)';
   ctx.fillRect(0, 0, 1280, 58);
   ctx.fillStyle = '#ffd98a';
-  ctx.font = '900 27px Georgia, serif';
+  ctx.font = '900 22px Georgia, serif';
   ctx.textAlign = 'left';
-  ctx.fillText('SOUNDLINE', 16, 38);
+  ctx.fillText('LANTERN RING', 16, 38);
   ctx.fillStyle = '#cfe0f2';
-  ctx.font = '600 15px Georgia, serif';
+  ctx.font = '600 14px Georgia, serif';
   const hour = currentHour(state);
   const tide = currentTide(state);
-  ctx.fillText(`Day ${state.day} · ${hour.name} · ${state.weather.name} · ${tide.name}`, 204, 37);
+  ctx.fillText(`Day ${state.day} · ${hour.name} · ${state.weather.name} · ${tide.name}`, 198, 37);
   ctx.fillStyle = '#9fd8ff';
-  ctx.fillText(`${currentSpot(state).name} · echo layer ${state.echoLayer}/6`, 204, 53);
+  ctx.fillText(`${currentSpot(state).name} · depth layer ${state.depthLayer}/6`, 198, 53);
   // Catch counter: the count the brief asks for, always on screen.
   ctx.textAlign = 'right';
   ctx.fillStyle = '#ffe9b0';
@@ -79,9 +79,9 @@ export function drawBottomStrip(ctx, state, zones, hooks) {
   ctx.fillText(state.message, 18, 690);
   ctx.fillStyle = '#9fb6cc';
   ctx.font = '13px Georgia, serif';
-  ctx.fillText('P: ping echo · [ ]: layer · SPACE: cast/strike/reel · E: tone · 1-5: panels · N: day', 18, 711);
-  // Echo tone chips: the ping tone is a real choice, labelled.
-  ECHO_TONES.forEach((light, i) => {
+  ctx.fillText('P: ring lantern · [ ]: depth · SPACE: cast/strike/reel · E: lantern colour · 1-5: panels · N: day', 18, 711);
+  // Lantern colour chips: the colour is a real choice, labelled.
+  LANTERN_COLOURS.forEach((light, i) => {
     const x = 612 + i * 44, y = 682, r = 13;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -98,7 +98,7 @@ export function drawBottomStrip(ctx, state, zones, hooks) {
   });
   ctx.fillStyle = '#cfe0f2';
   ctx.font = '700 11px Georgia, serif';
-  ctx.fillText('ECHO TONE', 612, 708);
+  ctx.fillText('LANTERN COLOUR', 596, 708);
 }
 
 export function drawChargeBar(ctx, state) {
@@ -109,7 +109,7 @@ export function drawChargeBar(ctx, state) {
   ctx.fill();
   ctx.fillStyle = '#ffe9b0';
   ctx.font = '700 15px Georgia, serif';
-  ctx.fillText('CAST POWER — release to throw', x, y - 10);
+  ctx.fillText('CAST POWER — release in the band', x, y - 10);
   const grad = ctx.createLinearGradient(x, 0, x + w, 0);
   grad.addColorStop(0, '#57e6a3');
   grad.addColorStop(0.7, '#ffd94d');
@@ -120,6 +120,14 @@ export function drawChargeBar(ctx, state) {
   ctx.fillStyle = grad;
   roundRect(ctx, x, y, w * state.charge, h, 6);
   ctx.fill();
+  // The bullseye band: release inside it to land in the lantern ring.
+  ctx.strokeStyle = '#ffe9a8';
+  ctx.lineWidth = 2.4;
+  roundRect(ctx, x + w * 0.58, y - 3, w * 0.18, h + 6, 6);
+  ctx.stroke();
+  ctx.fillStyle = '#ffe9a8';
+  ctx.font = '900 12px Georgia, serif';
+  ctx.fillText('BULLSEYE', x + w * 0.58, y - 10);
   ctx.fillStyle = '#9fb6cc';
   ctx.font = '12px Georgia, serif';
   ctx.fillText('shallow', x, y + h + 15);
@@ -131,7 +139,7 @@ export function drawChargeBar(ctx, state) {
 // The tension bar: green zone, needle, danger and slack ends labelled.
 export function drawTensionBar(ctx, state) {
   if (state.phase !== 'fighting') return;
-  const x = 300, y = 502, w = 500, h = 26;
+  const x = 248, y = 502, w = 438, h = 26;
   const half = greenHalfWidth(state);
   ctx.fillStyle = 'rgba(10,16,34,0.85)';
   roundRect(ctx, x - 10, y - 36, w + 20, h + 78, 10);

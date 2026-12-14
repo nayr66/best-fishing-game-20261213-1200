@@ -1,4 +1,4 @@
-// SOUNDLINE hand-in program (Node 22, standard library only).
+// LANTERN RING hand-in program (Node 22, standard library only).
 // Copies this repository's game/ and screenshots/ into the output
 // directory and writes dossier.json with the kit's vendored library,
 // exactly the summary the judge reads. Outside the grader container,
@@ -29,4 +29,4 @@ const dossierCaps = {
 };
 
 writeFileSync(join(outputDir, 'dossier.json'), buildDossier(outputDir, dossierCaps));
-console.log('SOUNDLINE dossier written to', outputDir);
+console.log('LANTERN RING dossier written to', outputDir);

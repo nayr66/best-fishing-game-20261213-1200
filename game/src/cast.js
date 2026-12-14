@@ -1,7 +1,7 @@
-// cast.js — ping, charge, throw, drop through the marked layer.
-// The cast is a power bar; the hook sinks to the echo layer you marked
-// and fishes that school's shadow. A bite is telegraphed by rings,
-// then the bobber dives: strike inside the window or it is gone.
+// cast.js — charge, throw, land in the lantern's bullseye ring.
+// The cast is a power bar with a bullseye band: release inside it and
+// the bobber lands in the lit ring, where bites come faster and the
+// perfect-hook window is wider. The hook sinks to your depth layer.
 
 import { rollSpecies } from './species-data.js';
 import { currentHour, currentTide, currentSpot, currentRod, currentBait, totalLuck, say } from './state.js';
@@ -14,11 +14,14 @@ export function beginCharge(state) {
   if (state.phase !== 'idle') return;
   state.phase = 'charging';
   state.charge = 0;
-  say(state, 'Release to cast — the hook drops to your marked echo layer.');
+  say(state, 'Release inside the bullseye band to land in the lantern ring.');
 }
+
+export const BULLSEYE = { lo: 0.58, hi: 0.76 };
 
 export function releaseCast(state) {
   if (state.phase !== 'charging') return;
+  state.bullseye = state.charge >= BULLSEYE.lo && state.charge <= BULLSEYE.hi;
   const power = 0.25 + state.charge * 0.75;
   const reach = currentRod(state).cast;
   state.bobber = {
@@ -30,7 +33,7 @@ export function releaseCast(state) {
   state.phase = 'flying';
   state.castsToday += 1;
   sounds.cast();
-  say(state, 'The bobber arcs out over the sounding water…');
+  say(state, state.bullseye ? 'BULLSEYE — the bobber lands in the lantern ring!' : 'The bobber arcs out over the dark water…');
 }
 
 export function updateFlight(state, dt) {
@@ -44,18 +47,18 @@ export function updateFlight(state, dt) {
     state.phase = 'waiting';
     const depth = castDepth(state);
     const wait = (2.2 + Math.random() * 4.5) /
-      (currentBait(state).bite * state.weather.biteMul);
+      (currentBait(state).bite * state.weather.biteMul * (state.bullseye ? 1.7 : 1));
     state.biteTimer = wait;
     sounds.plip();
-    say(state, `Hook sinking to echo layer ${depth}. Watch for the rings…`);
+    say(state, `Hook sinking to depth layer ${depth}. Watch for the rings…`);
   }
 }
 
-// Layer the bait fishes: the echo layer you marked, capped by the
-// water's own depth plus tide. Ping first, then drop through it.
+// Layer the bait fishes: the depth layer you chose, capped by the
+// water's own depth plus tide. Light the ring, then drop through it.
 export function castDepth(state) {
   const cap = currentSpot(state).depth + currentTide(state).depthBonus;
-  return Math.max(1, Math.min(6, Math.min(state.echoLayer || 3, cap)));
+  return Math.max(1, Math.min(6, Math.min(state.depthLayer || 3, cap)));
 }
 
 export function updateWaiting(state, dt) {
@@ -75,7 +78,7 @@ export function updateWaiting(state, dt) {
 // Strike: inside the first slice is a perfect hook, then a plain hook.
 export function strikeBite(state) {
   if (state.phase !== 'bite') return false;
-  const perfect = state.biteWindow > 0.58;
+  const perfect = state.biteWindow > (state.bullseye ? 0.42 : 0.58);
   state.hooked.perfect = perfect;
   state.phase = 'fighting';
   state.tension = 0.42;

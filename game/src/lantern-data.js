@@ -1,12 +1,12 @@
-// echo-data.js — the sounding: ping the water, read the echo.
-// One ping paints the cross-section: six depth layers, the school
+// lantern-data.js — the ring: lantern light on the water, schools lit.
+// Lantern light paints the cross-section: six depth layers, the school
 // holding in each, and the layer your hook will drop through. The
-// schools are seeded by water and day, so a ping is a reading, not
-// a dice roll: same water, same day, same echo.
+// schools are seeded by water and day, so the ring is a reading, not
+// a dice roll: same water, same day, same ring.
 
-import { ECHO_LAYERS, SPECIES } from './species-data.js';
+import { DEPTH_LAYERS, SPECIES } from './species-data.js';
 
-export { ECHO_LAYERS };
+export { DEPTH_LAYERS };
 
 function seededRand(seed) {
   let s = (seed * 2654435761) % 4294967296;
@@ -37,16 +37,16 @@ export function schoolInLayer(spotId, day, layer) {
   };
 }
 
-// A full ping: one school mark per layer, surface film to the sounding.
-export function pingWater(spotId, day) {
-  return ECHO_LAYERS.map((l) => schoolInLayer(spotId, day, l.layer));
+// The whole ring: one school mark per layer, surface to the dark.
+export function lanternSchools(spotId, day) {
+  return DEPTH_LAYERS.map((l) => schoolInLayer(spotId, day, l.layer));
 }
 
-// The reading the message banner speaks when the ping comes back.
-export function echoReading(state) {
-  const marks = pingWater(state.spotId, state.day);
-  const mark = marks[state.echoLayer - 1];
-  const layer = ECHO_LAYERS[state.echoLayer - 1];
-  return `Echo: ${mark.count} ${mark.species.family} holding at ${layer.label}` +
+// The reading the message banner speaks when the lantern rings.
+export function lanternReading(state) {
+  const marks = lanternSchools(state.spotId, state.day);
+  const mark = marks[state.depthLayer - 1];
+  const layer = DEPTH_LAYERS[state.depthLayer - 1];
+  return `In the ring: ${mark.count} ${mark.species.family} holding at ${layer.label}` +
     ` (${layer.name}). Drop the hook through their shadow.`;
 }

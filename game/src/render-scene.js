@@ -1,11 +1,11 @@
-// render-scene.js — sky, water, dock, angler, sounder mast and line.
+// render-scene.js — sky, water, dock, angler, pier lantern and line.
 // The scene is the game: layered sky, hills, a wooden dock, the angler
 // with rod beside the sonar mast, fish under the surface, and the line
 // itself — slack, singing taut, or bent by a running fish.
 
 import { drawFish } from './render-fish.js';
 import { ROD_TIP, WATER_Y } from './cast.js';
-import { ECHO_TONES, SPECIES } from './species-data.js';
+import { LANTERN_COLOURS, SPECIES } from './species-data.js';
 import { currentHour, currentSpot } from './state.js';
 
 export const SCENE_W = 892;
@@ -194,8 +194,8 @@ export function drawDockAndAngler(ctx, state, t) {
   ctx.beginPath(); ctx.arc(196, WATER_Y - 4, 15, 0, Math.PI * 2); ctx.stroke();
   ctx.beginPath(); ctx.arc(196, WATER_Y - 4, 9, 0, Math.PI * 2); ctx.stroke();
 
-  // The sounder mast: dish and transducer, pinging the cross-section.
-  const tone = ECHO_TONES.find((l) => l.id === state.toneId) || ECHO_TONES[0];
+  // The pier lantern: glass lamp on a post, light pooling on the water.
+  const tone = LANTERN_COLOURS.find((l) => l.id === state.toneId) || LANTERN_COLOURS[0];
   const lx = 330, ly = WATER_Y - 118;
   ctx.fillStyle = '#33415e';
   ctx.fillRect(lx - 4, ly, 8, 118);
@@ -206,7 +206,7 @@ export function drawDockAndAngler(ctx, state, t) {
   glow.addColorStop(1, tone.glow + '00');
   ctx.fillStyle = glow;
   ctx.beginPath(); ctx.arc(lx + 30, ly + 14, glowR, 0, Math.PI * 2); ctx.fill();
-  // Dish aimed at the water, transducer cable down to the surface.
+  // Lamp glass, and its light spilling down to the surface ring.
   ctx.strokeStyle = '#cfe0f2';
   ctx.lineWidth = 4;
   ctx.beginPath();
@@ -214,15 +214,15 @@ export function drawDockAndAngler(ctx, state, t) {
   ctx.stroke();
   ctx.fillStyle = tone.glow;
   ctx.beginPath(); ctx.arc(lx + 30, ly + 14, 6, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = 'rgba(87,230,227,0.8)';
+  ctx.strokeStyle = 'rgba(255,200,92,0.85)';
   ctx.lineWidth = 2.4;
   ctx.beginPath();
   ctx.moveTo(lx + 26, ly + 20);
   ctx.quadraticCurveTo(lx + 34, ly + 70, lx + 26, WATER_Y + 2);
   ctx.stroke();
-  ctx.fillStyle = '#a8f4f0';
+  ctx.fillStyle = '#ffd98a';
   ctx.font = '900 11px Georgia, serif';
-  ctx.fillText('SOUNDER', lx - 12, ly - 14);
+  ctx.fillText('LANTERN', lx - 12, ly - 14);
 
   // Angler: hat, coat, boots, rod in both hands.
   const ax = 238, ay = WATER_Y - 2;

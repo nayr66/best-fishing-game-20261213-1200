@@ -1,13 +1,12 @@
-// quests-data.js — the 240 quests pinned to the harbour board.
-// Sixteen patrons, fifteen commissions each: catch counts, species
-// hunts, echo pings, deep-layer marks, weight, tours and day value.
+// quests-data.js — the 144 quests pinned to the harbour board.
+// Twelve patrons, twelve commissions each: catch counts, species
+// hunts, perfect hooks, streaks, deep marks, weight and day value.
 // Every quest is a real row the log tracks and pays in coins.
 
 const PATRONS = [
   'Widow Maren', 'Old Tam the Ferryman', 'Sister Brine', 'Captain Ysolde',
-  'The Sounder Guild', 'Pell the Cook', 'Mother Sable', 'The Tide Warden',
-  'Chartmaker Ivo', 'Netmender Ana', 'The Echo Choir', 'Bosun Kett',
-  'Saltwife Rua', 'The Depth Cartel', 'Pilot Fen', 'Abbess of the Deep',
+  'The Lantern Guild', 'Pell the Cook', 'Mother Sable', 'The Tide Warden',
+  'Chartmaker Ivo', 'Netmender Ana', 'The Lantern Choir', 'Bosun Kett',
 ];
 
 const QUEST_SHAPES = [
@@ -22,10 +21,7 @@ const QUEST_SHAPES = [
   { shape: 'mythic',   text: (n) => `Land ${n} Legendary or Mythic fish`, goal: (i) => 1 + Math.floor(i / 2) },
   { shape: 'coins',    text: (n) => `Earn ${n} coins from the shop`,     goal: (i) => 200 + i * 300 },
   { shape: 'night',    text: (n) => `Land ${n} fish after dark`,         goal: (i) => 2 + i * 2 },
-  { shape: 'tone',    text: (n) => `Land ${n} ping-tone fish`, goal: (i) => 2 + i * 2 },
-  { shape: 'pings',   text: (n) => `Ping the water ${n} times`,         goal: (i) => 6 + i * 4 },
-  { shape: 'deep',    text: (n) => `Land ${n} fish from the echo deep`,  goal: (i) => 1 + i },
-  { shape: 'layers',  text: (n) => `Record species in ${n} echo layers`, goal: (i) => 2 + Math.floor(i / 4) },
+  { shape: 'deep',    text: (n) => `Land ${n} fish from the lantern deep`,  goal: (i) => 1 + i },
 ];
 
 export function buildQuestBoard() {
@@ -40,14 +36,14 @@ export function buildQuestBoard() {
         title: q.text(goal),
         goal,
         reward: Math.round(50 + pi * 35 + qi * 28),
-        level: 1 + Math.floor((pi * 15 + qi) / 12),
+        level: 1 + Math.floor((pi * 12 + qi) / 12),
       });
     });
   });
   return quests;
 }
 
-export const QUESTS = buildQuestBoard(); // 240
+export const QUESTS = buildQuestBoard(); // 144
 export const QUEST_COUNT = QUESTS.length;
 
 // Progress of one quest against the angler's lifetime tallies.
@@ -65,10 +61,7 @@ export function questProgress(quest, tallies) {
     case 'mythic': return t.legendaryPlus || 0;
     case 'coins': return t.coinsEarned || 0;
     case 'night': return t.nightCaught || 0;
-    case 'tone': return t.toneCaught || 0;
-    case 'pings': return t.echoPings || 0;
     case 'deep': return t.deepCaught || 0;
-    case 'layers': return t.layersSeen || 0;
     default: return 0;
   }
 }

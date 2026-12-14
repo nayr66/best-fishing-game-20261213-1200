@@ -1,9 +1,9 @@
-// render-echo.js — the cross-section the ping paints on the water.
-// Six labelled depth layers, the school mark holding in each, rings
-// spreading from the transducer, and the chosen layer lit so the
+// render-lantern.js — the lantern ring on the water at dusk.
+// Six labelled depth layers, the school holding in each, amber rings
+// spreading from the pier lantern, and the chosen layer lit so the
 // hook's drop reads at a glance. Click a layer to fish it.
 
-import { ECHO_LAYERS, pingWater } from './echo-data.js';
+import { DEPTH_LAYERS, lanternSchools } from './lantern-data.js';
 import { drawFish } from './render-fish.js';
 import { WATER_Y } from './cast.js';
 
@@ -14,18 +14,18 @@ export function layerTopY(layer) {
   return WATER_Y + (layer - 1) * LAYER_H;
 }
 
-// Depth bands, school marks and ping rings over the water column.
-export function drawEchoCrossSection(ctx, state, t, zones, hooks) {
-  const marks = pingWater(state.spotId, state.day);
+// Depth bands, school marks and lantern rings over the water column.
+export function drawLanternRings(ctx, state, t, zones, hooks) {
+  const marks = lanternSchools(state.spotId, state.day);
   // Chosen layer lit across the whole cross-section.
-  const selY = layerTopY(state.echoLayer);
-  ctx.fillStyle = 'rgba(87,230,227,0.16)';
+  const selY = layerTopY(state.depthLayer);
+  ctx.fillStyle = 'rgba(255,184,77,0.18)';
   ctx.fillRect(348, selY, SCENE_W - 348, LAYER_H);
-  ctx.strokeStyle = 'rgba(87,230,227,0.85)';
+  ctx.strokeStyle = 'rgba(255,200,92,0.9)';
   ctx.lineWidth = 2;
   ctx.strokeRect(348, selY + 1, SCENE_W - 350, LAYER_H - 2);
 
-  ECHO_LAYERS.forEach((layer, i) => {
+  DEPTH_LAYERS.forEach((layer, i) => {
     const y = layerTopY(layer.layer);
     const mark = marks[i];
     // Dashed layer boundary with its metre label on the right.
@@ -39,8 +39,8 @@ export function drawEchoCrossSection(ctx, state, t, zones, hooks) {
       ctx.stroke();
       ctx.setLineDash([]);
     }
-    ctx.fillStyle = layer.layer === state.echoLayer ? '#a8f4f0' : 'rgba(191,224,246,0.78)';
-    ctx.font = layer.layer === state.echoLayer ? '900 13px Georgia, serif' : '600 12px Georgia, serif';
+    ctx.fillStyle = layer.layer === state.depthLayer ? '#ffd98a' : 'rgba(191,224,246,0.78)';
+    ctx.font = layer.layer === state.depthLayer ? '900 13px Georgia, serif' : '600 12px Georgia, serif';
     ctx.textAlign = 'right';
     ctx.fillText(`${layer.label} · ${layer.name}`, SCENE_W - 10, y + 17);
     ctx.textAlign = 'left';
@@ -53,21 +53,21 @@ export function drawEchoCrossSection(ctx, state, t, zones, hooks) {
         32 - k * 3, mark.species, { wiggle: t * 2 + k });
     }
     ctx.globalAlpha = 1;
-    if (layer.layer !== state.echoLayer) {
-      ctx.fillStyle = 'rgba(168,244,240,0.85)';
+    if (layer.layer !== state.depthLayer) {
+      ctx.fillStyle = 'rgba(255,217,138,0.9)';
       ctx.font = '700 11.5px Georgia, serif';
       ctx.fillText(`${mark.count} ${mark.species.family}`, sx - 24, y + 14);
     }
     if (zones && hooks) {
-      zones.add(348, y, SCENE_W - 348, LAYER_H, () => hooks.setEchoLayer(layer.layer));
+      zones.add(348, y, SCENE_W - 348, LAYER_H, () => hooks.setDepthLayer(layer.layer));
     }
   });
 
-  // Ping rings spreading down from the transducer at the dock.
-  const pingAge = state.echoPingClock == null ? (t % 2.6) : state.echoPingClock;
+  // Lantern rings spreading over the water from the pier lantern.
+  const ringAge = state.ringClock == null ? (t % 2.6) : state.ringClock;
   for (let i = 0; i < 3; i++) {
-    const r = 26 + ((pingAge * 120 + i * 64) % 210);
-    ctx.strokeStyle = 'rgba(87,230,227,0.55)';
+    const r = 26 + ((ringAge * 120 + i * 64) % 210);
+    ctx.strokeStyle = 'rgba(255,200,92,0.6)';
     ctx.globalAlpha = Math.max(0, 0.65 - r / 330);
     ctx.lineWidth = 2.4;
     ctx.beginPath();
@@ -75,10 +75,10 @@ export function drawEchoCrossSection(ctx, state, t, zones, hooks) {
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
-  // Transducer cone to the chosen school's shadow.
-  const mark = marks[state.echoLayer - 1];
+  // Lantern light cone to the chosen school.
+  const mark = marks[state.depthLayer - 1];
   const tx = 400 + mark.xFrac * 380;
-  const ty = layerTopY(state.echoLayer) + LAYER_H / 2 + 4;
+  const ty = layerTopY(state.depthLayer) + LAYER_H / 2 + 4;
   ctx.strokeStyle = 'rgba(255,233,168,0.75)';
   ctx.lineWidth = 1.8;
   ctx.setLineDash([5, 6]);
@@ -92,5 +92,5 @@ export function drawEchoCrossSection(ctx, state, t, zones, hooks) {
   ctx.arc(tx, ty, 4.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.font = '900 12.5px Georgia, serif';
-  ctx.fillText('SCHOOL MARKED — drop here', 360, ty - 10);
+  ctx.fillText('BULLSEYE RING — drop here', 360, ty - 10);
 }

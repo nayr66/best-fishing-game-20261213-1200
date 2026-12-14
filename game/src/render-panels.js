@@ -1,7 +1,7 @@
 // render-panels.js — log, shop, almanac, quests and waters.
 // The right-hand panel is where the day is accounted: the log lists
 // every catch with its worth, the shop sells gear that changes cast
-// and echo, the almanac fills 624 species, 240 quests pay, 24 waters.
+// and lantern, the almanac fills 288 species, 144 quests, 18 waters.
 
 import { SPECIES, SPECIES_COUNT, RARITY_TIERS } from './species-data.js';
 import { SPOTS, SPOT_COUNT } from './spots-data.js';
@@ -77,7 +77,8 @@ export function drawLogPanel(ctx, state) {
   });
   ctx.fillStyle = '#9fb6cc';
   ctx.font = '13px Georgia, serif';
-  ctx.fillText(`Best day ${state.tallies.bestDayValue}c · Heaviest ${state.tallies.heaviestKg} kg · Streak ${state.streak}`, PANEL_X + 18, 706);
+  ctx.fillText(`Streak ${state.streak} · Perfect hooks ${state.tallies.perfectHooks} · Quests ${Object.keys(state.doneQuests).length}/${QUEST_COUNT}`, PANEL_X + 18, 680);
+  ctx.fillText(`Best day ${state.tallies.bestDayValue}c · Heaviest ${state.tallies.heaviestKg} kg · Waters fished ${state.tallies.spotsFished}/18`, PANEL_X + 18, 706);
 }
 
 function shopRow(ctx, state, zones, hooks, item, y, owned, equipped, kind) {
@@ -129,8 +130,8 @@ export function drawShopPanel(ctx, state, zones, hooks) {
       state.ownedBaits.includes(bait.id), state.baitId === bait.id, 'bait');
     y += 36;
   });
-  section('UPGRADES — line, sounder, creel, reel, chart, ledger');
-  ['line', 'sounder', 'creel', 'reel', 'chart', 'hull'].forEach((track) => {
+  section('UPGRADES — line, lantern, creel, reel, chart, ledger');
+  ['line', 'lantern', 'creel', 'reel', 'chart', 'hull'].forEach((track) => {
     const rank = state.upgradeRanks[track] || 0;
     const item = UPGRADES.find((u) => u.track === track && u.rank === Math.min(11, rank));
     const maxed = rank >= 12;
@@ -146,17 +147,17 @@ export function drawShopPanel(ctx, state, zones, hooks) {
 export function drawAlmanacPanel(ctx, state) {
   panelShell(ctx, 'Species Almanac',
     `${state.tallies.speciesSeen} of ${SPECIES_COUNT} species recorded`);
-  const cols = 24, cellW = (PANEL_W - 32) / cols, cellH = 18;
+  const cols = 16, cellW = (PANEL_W - 32) / cols, cellH = 24;
   SPECIES.forEach((species, i) => {
     const cx = PANEL_X + 16 + (i % cols) * cellW + cellW / 2;
     const cy = TOP + 84 + Math.floor(i / cols) * cellH;
     if (state.seenSpecies[species.id]) {
-      drawFish(ctx, cx, cy, 13, species, {});
+      drawFish(ctx, cx, cy, 20, species, {});
     } else {
-      drawFishSilhouette(ctx, cx, cy, 13, species);
+      drawFishSilhouette(ctx, cx, cy, 20, species);
     }
   });
-  let y = TOP + 84 + 26 * cellH + 24;
+  let y = TOP + 84 + 18 * cellH + 26;
   RARITY_TIERS.forEach((tier, i) => {
     const x = PANEL_X + 18 + (i % 3) * 124;
     const yy = y + Math.floor(i / 3) * 22;
@@ -171,7 +172,7 @@ export function drawAlmanacPanel(ctx, state) {
 }
 
 export function drawQuestsPanel(ctx, state, zones, hooks) {
-  panelShell(ctx, 'Harbour Board', `${QUEST_COUNT} quests from 16 patrons`);
+  panelShell(ctx, 'Harbour Board', `${QUEST_COUNT} quests from 12 patrons`);
   let y = TOP + 82;
   const open = QUESTS.filter((q) => !state.doneQuests[q.id]).slice(0, 9);
   open.forEach((quest) => {
@@ -229,7 +230,7 @@ export function drawSpotsPanel(ctx, state, zones, hooks) {
     ctx.fillText(spot.name, x + 40, y + 17);
     ctx.fillStyle = '#9fb6cc';
     ctx.font = '11px Georgia, serif';
-    ctx.fillText(unlocked ? `echo depth ${spot.depth} layers` : `unlocks Lv ${spot.unlock}`, x + 40, y + 32);
+    ctx.fillText(unlocked ? `depth ${spot.depth} layers · ${spot.note}` : `unlocks Lv ${spot.unlock}`, x + 40, y + 32);
     if (here) {
       ctx.textAlign = 'right';
       ctx.fillStyle = '#ffd94d';

@@ -1,7 +1,7 @@
-// main.js — SOUNDLINE: ping the water, read the echo, drop the hook
-// through the school's shadow. A complete fishing game: 624 species,
-// 24 waters, 72 baits, 48 rods, 72 upgrades, 240 quests, 6 echo depth
-// layers. Ping, mark a layer, cast, fight on a tension line, count and
+// main.js — LANTERN RING: land the cast in the lantern's bullseye,
+// perfect-hook the bite, build the streak. A complete fishing game:
+// 288 species, 18 waters, 48 baits, 36 rods, 72 upgrades, 144 quests,
+// 6 depth layers. Ring the lantern, cast, fight on a tension line,
 // log every catch, sell the day at the shop. Keyboard and mouse.
 
 import { newAnglerState, say } from './state.js';
@@ -11,9 +11,9 @@ import { createInput, ClickZones } from './input.js';
 import { drawSky, drawWater, drawAmbientFish, drawDockAndAngler, drawLineAndFish, drawWeather } from './render-scene.js';
 import { drawTopBar, drawBottomStrip, drawChargeBar, drawTensionBar, drawLandedCard } from './render-hud.js';
 import { drawPanel } from './render-panels.js';
-import { ECHO_TONES, ECHO_LAYERS } from './species-data.js';
-import { echoReading } from './echo-data.js';
-import { drawEchoCrossSection } from './render-echo.js';
+import { LANTERN_COLOURS, DEPTH_LAYERS } from './species-data.js';
+import { lanternReading } from './lantern-data.js';
+import { drawLanternRings } from './render-lantern.js';
 import { SPOTS, WEATHERS } from './spots-data.js';
 import { saveAngler, loadAngler } from './save.js';
 import { sounds } from './audio.js';
@@ -36,20 +36,20 @@ const hooks = {
   setPanel(id) { state.panel = id; },
   setTone(id) {
     state.toneId = id;
-    const tone = ECHO_TONES.find((l) => l.id === id);
-    say(state, `Sounder pings ${tone.name.toLowerCase()} — different species answer this tone.`);
+    const tone = LANTERN_COLOURS.find((l) => l.id === id);
+    say(state, `Lantern burns ${tone.name.toLowerCase()} — different species answer this colour.`);
     saveAngler(state);
   },
-  pingEcho() {
-    state.echoPingClock = 0;
-    state.tallies.echoPings += 1;
-    sounds.ping();
-    say(state, echoReading(state));
+  ringLantern() {
+    state.ringClock = 0;
+    state.tallies.ringCasts += 1;
+    sounds.chime();
+    say(state, lanternReading(state));
   },
-  setEchoLayer(layer) {
-    state.echoLayer = Math.max(1, Math.min(6, layer));
-    const l = ECHO_LAYERS[state.echoLayer - 1];
-    say(state, `Echo layer ${l.layer} marked: ${l.label}, ${l.name}. Cast to drop through it.`);
+  setDepthLayer(layer) {
+    state.depthLayer = Math.max(1, Math.min(6, layer));
+    const l = DEPTH_LAYERS[state.depthLayer - 1];
+    say(state, `Depth layer ${l.layer} chosen: ${l.label}, ${l.name}. Cast to drop through it.`);
     saveAngler(state);
   },
   travelTo(spotId) {
@@ -142,14 +142,14 @@ const input = createInput(canvas, {
       const n = Number(code.slice(5));
       if (n >= 1 && n <= 5) state.panel = panels[n - 1];
     } else if (code === 'KeyE') {
-      const i = ECHO_TONES.findIndex((l) => l.id === state.toneId);
-      hooks.setTone(ECHO_TONES[(i + 1) % ECHO_TONES.length].id);
+      const i = LANTERN_COLOURS.findIndex((l) => l.id === state.toneId);
+      hooks.setTone(LANTERN_COLOURS[(i + 1) % LANTERN_COLOURS.length].id);
     } else if (code === 'KeyP') {
-      hooks.pingEcho();
+      hooks.ringLantern();
     } else if (code === 'BracketLeft') {
-      hooks.setEchoLayer(state.echoLayer - 1);
+      hooks.setDepthLayer(state.depthLayer - 1);
     } else if (code === 'BracketRight') {
-      hooks.setEchoLayer(state.echoLayer + 1);
+      hooks.setDepthLayer(state.depthLayer + 1);
     } else if (code === 'KeyN') {
       if (state.phase === 'idle' || state.phase === 'landed') nextDay();
     }
@@ -159,9 +159,9 @@ const input = createInput(canvas, {
 function update(dt) {
   if (shot) return;
   state.messageClock += dt;
-  if (state.echoPingClock != null) {
-    state.echoPingClock += dt;
-    if (state.echoPingClock > 2.6) state.echoPingClock = null;
+  if (state.ringClock != null) {
+    state.ringClock += dt;
+    if (state.ringClock > 2.6) state.ringClock = null;
   }
   if (state.phase === 'charging') {
     state.charge = Math.min(1, state.charge + dt * 0.85);
@@ -192,7 +192,7 @@ function frame(now) {
   zones.clear();
   drawSky(ctx, state, t);
   drawWater(ctx, state, t);
-  drawEchoCrossSection(ctx, state, t, zones, hooks);
+  drawLanternRings(ctx, state, t, zones, hooks);
   drawAmbientFish(ctx, state, t);
   const tip = drawDockAndAngler(ctx, state, t);
   drawLineAndFish(ctx, state, t, tip);
